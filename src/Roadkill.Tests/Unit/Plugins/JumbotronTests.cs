@@ -1,9 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using System.Web.Mvc;
 using Moq;
 using NUnit.Framework;
 using Roadkill.Core;
@@ -14,6 +13,10 @@ using Roadkill.Core.Security;
 using Roadkill.Core.Services;
 using Roadkill.Plugins.Text.BuiltIn;
 using Roadkill.Tests.Unit.StubsAndMocks;
+using Microsoft.AspNetCore.Mvc;
+
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Plugins
 {
@@ -48,7 +51,10 @@ namespace Roadkill.Tests.Unit.Plugins
 		{
 			// Arrange
 			string markup = "Here is some ===Heading 1=== markup \n[[[jumbotron==Welcome=\n==This the subheading==]]]";
-			string expectedHtml = Jumbotron.HTMLTEMPLATE.Replace("${inner}", "<p><h1>Welcome</h1><h2>This the subheading</h2></p>");
+// Access the private HTMLTEMPLATE field using reflection
+			var htmlTemplateField = typeof(Jumbotron).GetField("HTMLTEMPLATE", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+			string htmlTemplate = (string)htmlTemplateField.GetValue(null);
+			string expectedHtml = htmlTemplate.Replace("${inner}", "<p><h1>Welcome</h1><h2>This the subheading</h2></p>");
 
 			Jumbotron jumbotron = new Jumbotron(_container.MarkupConverter);
 

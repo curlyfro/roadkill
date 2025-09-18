@@ -1,9 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Roadkill.Core.Database;
 using Roadkill.Core.Mvc.ViewModels;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Acceptance.Headless.RestApi
 {
@@ -25,7 +27,7 @@ namespace Roadkill.Tests.Acceptance.Headless.RestApi
 
 			// Assert
 			IEnumerable<PageViewModel> pages = response.Result;
-			Assert.That(pages.Count(), Is.EqualTo(2), response);
+			Assert.That(pages.Count(), Is.EqualTo(2), response.ToString());
 		}
 
 		[Test]
@@ -34,7 +36,7 @@ namespace Roadkill.Tests.Acceptance.Headless.RestApi
 			// Arrange
 			PageContent expectedPage = AddPage("test", "this is page 1");
 			var queryString = new Dictionary<string, string>()
-			{ 
+			{
 				{ "Id", expectedPage.Page.Id.ToString() }
 			};
 			WebApiClient apiclient = new WebApiClient();
@@ -69,7 +71,7 @@ namespace Roadkill.Tests.Acceptance.Headless.RestApi
 			// Assert
 			IPageRepository repository = GetRepository();
 			IEnumerable<Page> pages = repository.AllPages();
-			Assert.That(pages.Count(), Is.EqualTo(1), response);
+			Assert.That(pages.Count(), Is.EqualTo(1), response.ToString());
 		}
 
 		[Test]
@@ -79,7 +81,7 @@ namespace Roadkill.Tests.Acceptance.Headless.RestApi
 			PageContent pageContent = AddPage("test", "this is page 1");
 			PageViewModel viewModel = new PageViewModel(pageContent.Page);
 			viewModel.Title = "New title";
-			
+
 			WebApiClient apiclient = new WebApiClient();
 
 			// Act
@@ -88,7 +90,7 @@ namespace Roadkill.Tests.Acceptance.Headless.RestApi
 			// Assert
 			IPageRepository repository = GetRepository();
 			Page page = repository.AllPages().FirstOrDefault();
-			Assert.That(page.Title, Is.EqualTo("New title"), response);
+			Assert.That(page.Title, Is.EqualTo("New title"), response.ToString());
 		}
 	}
 }

@@ -4,6 +4,8 @@ using System.Threading;
 using NUnit.Framework;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Interactions;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Acceptance.Webdriver
 {
@@ -22,7 +24,7 @@ namespace Roadkill.Tests.Acceptance.Webdriver
 
 			Directory.CreateDirectory(attachmentsPath);
 		}
-		
+
 		[TearDown]
 		public void TearDown()
 		{
@@ -158,7 +160,7 @@ namespace Roadkill.Tests.Acceptance.Webdriver
 
 			// Assert
 			Driver.Navigate().GoToUrl($"{BaseUrl}/Attachments/logo.png");
-			Assert.That(Driver.PageSource, Is.Not.StringContaining("The resource cannot be found"));
+			Assert.That(Driver.PageSource, Does.Not.Contain("The resource cannot be found"));
 		}
 
 		[Test]
@@ -214,7 +216,7 @@ namespace Roadkill.Tests.Acceptance.Webdriver
 			string sitePath = TestConstants.WEB_PATH;
 			string folderPath = Path.Combine(sitePath, "App_Data", "Attachments", "folder");
 			Directory.CreateDirectory(folderPath);
-			
+
 			string subfolderPath = Path.Combine(folderPath, "subfolder");
 			Directory.CreateDirectory(subfolderPath);
 
@@ -315,7 +317,7 @@ namespace Roadkill.Tests.Acceptance.Webdriver
 				var ajaxIsComplete = (bool)(Driver as IJavaScriptExecutor).ExecuteScript("return jQuery.active == 0");
 				if (ajaxIsComplete)
 					break;
-				
+
 				Thread.Sleep(100);
 				tries++;
 			}

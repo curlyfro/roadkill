@@ -1,9 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using System.Web.Mvc;
 using Moq;
 using NUnit.Framework;
 using Roadkill.Core;
@@ -14,6 +13,10 @@ using Roadkill.Core.Security;
 using Roadkill.Core.Services;
 using Roadkill.Plugins.Text.BuiltIn;
 using Roadkill.Tests.Unit.StubsAndMocks;
+using Microsoft.AspNetCore.Mvc;
+
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Plugins
 {
@@ -76,7 +79,7 @@ namespace Roadkill.Tests.Unit.Plugins
 			string headContent = highlighter.GetHeadContent();
 
 			// Assert
-			Assert.That(headContent, Is.StringContaining("head.js(\"javascript/shCore.js\""), headContent);
+			Assert.That(headContent, Does.Contain("head.js(\"javascript/shCore.js\""), headContent);
 		}
 
 		[Test]
@@ -89,7 +92,7 @@ namespace Roadkill.Tests.Unit.Plugins
 			string headContent = highlighter.GetHeadContent();
 
 			// Assert
-			Assert.That(headContent, Is.StringContaining("function() { SyntaxHighlighter.all() }"), headContent);
+			Assert.That(headContent, Does.Contain("function() { SyntaxHighlighter.all() }"), headContent);
 		}
 	}
 }

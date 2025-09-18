@@ -1,10 +1,12 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using Roadkill.Core.Cache;
 using Roadkill.Core.Configuration;
 using Roadkill.Core.Database;
 using Roadkill.Core.Database.Repositories;
 using Roadkill.Tests.Unit.StubsAndMocks;
 using PluginSettings = Roadkill.Core.Plugins.Settings;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Integration.Repository
 {

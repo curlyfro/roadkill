@@ -1,11 +1,10 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
 using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Web;
-using System.Web.Mvc;
 using Moq;
 using NUnit.Framework;
 using Roadkill.Core;
@@ -18,6 +17,10 @@ using Roadkill.Core.Mvc.ViewModels;
 using Roadkill.Core.Services;
 using Roadkill.Tests.Unit.StubsAndMocks;
 using Roadkill.Tests.Unit.StubsAndMocks.Mvc;
+using Microsoft.AspNetCore.Mvc;
+
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Mvc.Controllers
 {
@@ -89,7 +92,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 
 			// Act
 			ActionResult result = _filesController.Index();
-			
+
 			// Assert
 			Assert.That(result, Is.TypeOf<ViewResult>(), "ViewResult");
 		}
@@ -116,9 +119,8 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 
 			// Assert
 			Assert.That(result, Is.Not.Null, "JsonResult");
-			Assert.That(result.JsonRequestBehavior, Is.EqualTo(JsonRequestBehavior.DenyGet));
 
-			dynamic jsonObject = result.Data;
+			dynamic jsonObject = result.Value;
 			Assert.That(jsonObject.status, Is.EqualTo("ok"));
 			Assert.That(jsonObject.message, Is.EqualTo(""));
 		}
@@ -134,9 +136,8 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 
 			// Assert
 			Assert.That(result, Is.Not.Null, "JsonResult");
-			Assert.That(result.JsonRequestBehavior, Is.EqualTo(JsonRequestBehavior.DenyGet));
 
-			dynamic jsonObject = result.Data;
+			dynamic jsonObject = result.Value;
 			Assert.That(jsonObject.status, Is.EqualTo("error"));
 			Assert.That(jsonObject.message, Is.EqualTo("It didn't delete"));
 		}
@@ -151,9 +152,8 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 
 			// Assert
 			Assert.That(result, Is.Not.Null, "JsonResult");
-			Assert.That(result.JsonRequestBehavior, Is.EqualTo(JsonRequestBehavior.DenyGet));
 
-			dynamic jsonObject = result.Data;
+			dynamic jsonObject = result.Value;
 			Assert.That(jsonObject.status, Is.EqualTo("ok"));
 			Assert.That(jsonObject.message, Is.EqualTo(""));
 		}
@@ -169,9 +169,8 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 
 			// Assert
 			Assert.That(result, Is.Not.Null, "JsonResult");
-			Assert.That(result.JsonRequestBehavior, Is.EqualTo(JsonRequestBehavior.DenyGet));
 
-			dynamic jsonObject = result.Data;
+			dynamic jsonObject = result.Value;
 			Assert.That(jsonObject.status, Is.EqualTo("error"));
 			Assert.That(jsonObject.message, Is.EqualTo("It didn't delete the folder"));
 		}
@@ -187,7 +186,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Assert
 			Assert.That(result, Is.Not.Null, "JsonResult was not returned");
 
-			DirectoryViewModel model = result.Data as DirectoryViewModel;
+			DirectoryViewModel model = result.Value as DirectoryViewModel;
 			Assert.That(model, Is.Not.Null, "DirectoryViewModel is null");
 			Assert.That(model.ChildFolders.Count, Is.EqualTo(1));
 			Assert.That(model.Files.Count, Is.EqualTo(1));
@@ -206,9 +205,8 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 
 			// Assert
 			Assert.That(result, Is.Not.Null, "JsonResult");
-			Assert.That(result.JsonRequestBehavior, Is.EqualTo(JsonRequestBehavior.DenyGet));
 
-			dynamic jsonObject = result.Data;
+			dynamic jsonObject = result.Value;
 			Assert.That(jsonObject.status, Is.EqualTo("error"));
 			Assert.That(jsonObject.message, Is.EqualTo("It didn't get the folder info"));
 		}
@@ -223,9 +221,8 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 
 			// Assert
 			Assert.That(result, Is.Not.Null, "JsonResult");
-			Assert.That(result.JsonRequestBehavior, Is.EqualTo(JsonRequestBehavior.DenyGet));
 
-			dynamic jsonObject = result.Data;
+			dynamic jsonObject = result.Value;
 			Assert.That(jsonObject.status, Is.EqualTo("ok"));
 			Assert.That(jsonObject.FolderName, Is.EqualTo("newfolder"));
 		}
@@ -241,9 +238,8 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 
 			// Assert
 			Assert.That(result, Is.Not.Null, "JsonResult");
-			Assert.That(result.JsonRequestBehavior, Is.EqualTo(JsonRequestBehavior.DenyGet));
 
-			dynamic jsonObject = result.Data;
+			dynamic jsonObject = result.Value;
 			Assert.That(jsonObject.status, Is.EqualTo("error"));
 			Assert.That(jsonObject.message, Is.EqualTo("It didn't create the folder"));
 		}
@@ -261,9 +257,8 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Assert
 			Assert.That(result, Is.Not.Null, "JsonResult");
 			Assert.That(result.ContentType, Is.EqualTo("text/plain"), "JsonResult content type");
-			Assert.That(result.JsonRequestBehavior, Is.EqualTo(JsonRequestBehavior.DenyGet));
 
-			dynamic jsonObject = result.Data;
+			dynamic jsonObject = result.Value;
 			Assert.That(jsonObject.status, Is.EqualTo("ok"));
 			Assert.That(jsonObject.filename, Is.EqualTo("file1.png"));
 		}
@@ -282,9 +277,8 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 
 			// Assert
 			Assert.That(result, Is.Not.Null, "JsonResult");
-			Assert.That(result.JsonRequestBehavior, Is.EqualTo(JsonRequestBehavior.DenyGet));
 
-			dynamic jsonObject = result.Data;
+			dynamic jsonObject = result.Value;
 			Assert.That(jsonObject.status, Is.EqualTo("error"));
 			Assert.That(jsonObject.message, Is.EqualTo("It didn't upload a file"));
 		}
@@ -376,7 +370,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 		}
 
 		/// <summary>
-		/// Sets up all the Request object's various properties to mock a file being uploaded. This sets the 
+		/// Sets up all the Request object's various properties to mock a file being uploaded. This sets the
 		/// file size to 8192 bytes, and writes each file name to disk when SaveAs() is called, with the content "test contents"
 		/// </summary>
 		private void SetupMockPostedFiles(MvcMockContainer container, string destinationFolder, params string[] fileNames)

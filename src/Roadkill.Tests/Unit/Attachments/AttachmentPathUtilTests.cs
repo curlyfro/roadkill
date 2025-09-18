@@ -1,8 +1,10 @@
-﻿using System;
+using System;
 using System.IO;
 using NUnit.Framework;
 using Roadkill.Core.Attachments;
 using Roadkill.Core.Configuration;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Attachments
 {

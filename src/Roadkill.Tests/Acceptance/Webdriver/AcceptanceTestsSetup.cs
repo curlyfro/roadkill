@@ -2,6 +2,8 @@ using System;
 using NUnit.Framework;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Chrome;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Acceptance.Webdriver
 {
@@ -43,7 +45,7 @@ namespace Roadkill.Tests.Acceptance.Webdriver
 			options.AddArgument("--disable-extensions");
 			options.AddArgument("--start-maximized");
 			ChromeDriver chromeDriver = new ChromeDriver(options);
-			chromeDriver.Manage().Timeouts().ImplicitlyWait(TimeSpan.FromSeconds(2));
+			chromeDriver.Manage().Timeouts().ImplicitWait = TimeSpan.FromSeconds(2);
 
 			return chromeDriver;
 		}

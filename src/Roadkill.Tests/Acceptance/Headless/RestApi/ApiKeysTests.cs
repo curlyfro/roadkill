@@ -1,8 +1,10 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Net;
 using NUnit.Framework;
 using RestSharp;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Acceptance.Headless.RestApi
 {
@@ -38,7 +40,7 @@ namespace Roadkill.Tests.Acceptance.Headless.RestApi
 			WebApiResponse response = apiclient.Get("User");
 
 			// Assert
-			Assert.That(response.HttpStatusCode, Is.EqualTo(HttpStatusCode.Unauthorized), response);
+			Assert.That(response.HttpStatusCode, Is.EqualTo(HttpStatusCode.Unauthorized), response.ToString());
 		}
 
 		[Test]
@@ -52,7 +54,7 @@ namespace Roadkill.Tests.Acceptance.Headless.RestApi
 			WebApiResponse response = apiclient.Get("User");
 
 			// Assert
-			Assert.That(response.HttpStatusCode, Is.EqualTo(HttpStatusCode.BadRequest), response);
+			Assert.That(response.HttpStatusCode, Is.EqualTo(HttpStatusCode.BadRequest), response.ToString());
 		}
 
 		[Test]
@@ -66,7 +68,7 @@ namespace Roadkill.Tests.Acceptance.Headless.RestApi
 			WebApiResponse response = apiclient.Get("User");
 
 			// Assert
-			Assert.That(response.HttpStatusCode, Is.EqualTo(HttpStatusCode.NotFound), response);
+			Assert.That(response.HttpStatusCode, Is.EqualTo(HttpStatusCode.NotFound), response.ToString());
 		}
 
 		[Test]
@@ -78,7 +80,7 @@ namespace Roadkill.Tests.Acceptance.Headless.RestApi
 			var restRequest = new RestRequest("/swagger/");
 
 			// Act
-			IRestResponse response = client.Get(restRequest);
+			RestResponse response = client.Get(restRequest);
 
 			// Assert
 			Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.NotFound), response.Content);

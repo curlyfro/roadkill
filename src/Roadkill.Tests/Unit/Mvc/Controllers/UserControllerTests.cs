@@ -1,7 +1,6 @@
 using System;
 using System.IO;
 using System.Linq;
-using System.Web.Mvc;
 using MvcContrib.TestHelper;
 using NUnit.Framework;
 using Roadkill.Core;
@@ -13,6 +12,12 @@ using Roadkill.Core.Mvc.ViewModels;
 using Roadkill.Core.Services;
 using Roadkill.Tests.Unit.StubsAndMocks;
 using Roadkill.Tests.Unit.StubsAndMocks.Mvc;
+using Microsoft.AspNetCore.Mvc;
+
+using NUnit.Framework.Legacy;
+
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+
 
 namespace Roadkill.Tests.Unit.Mvc.Controllers
 {
@@ -63,7 +68,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Arrange
 			_applicationSettings.UseWindowsAuthentication = true;
 
-			// Act	
+			// Act
 			ActionResult result = _userController.Activate(UserServiceMock.ACTIVATIONKEY);
 
 			// Assert
@@ -77,7 +82,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 		{
 			// Arrange
 
-			// Act	
+			// Act
 			ActionResult result = _userController.Activate(UserServiceMock.ACTIVATIONKEY);
 
 			// Assert
@@ -89,7 +94,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 		{
 			// Arrange
 
-			// Act	
+			// Act
 			ActionResult result = _userController.Activate("badkey");
 
 			// Assert
@@ -100,7 +105,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 		[Test]
 		public void activate_should_return_redirectresult_when_key_is_empty()
 		{
-			// Arrange + Act	
+			// Arrange + Act
 			ActionResult result = _userController.Activate("");
 
 			// Assert
@@ -112,7 +117,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 		[Test]
 		public void loggedinas_should_return_partialview()
 		{
-			// Arrange + Act	
+			// Arrange + Act
 			ActionResult result = _userController.LoggedInAs();
 
 			// Assert
@@ -126,7 +131,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Arrange
 			_applicationSettings.UseWindowsAuthentication = false;
 
-			// Act	
+			// Act
 			ActionResult result = _userController.Login();
 
 			// Assert
@@ -141,7 +146,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			_applicationSettings.UseWindowsAuthentication = false;
 			_userController.Request.QueryString.Add("ReturnUrl", "/filemanager/select");
 
-			// Act	
+			// Act
 			ActionResult result = _userController.Login();
 
 			// Assert
@@ -156,7 +161,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			_applicationSettings.UseWindowsAuthentication = false;
 			_mvcMockContainer.Request.Object.QueryString.Add("ReturnUrl", "/help");
 
-			// Act	
+			// Act
 			ActionResult result = _userController.Login();
 
 			// Assert
@@ -170,7 +175,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Arrange
 			_applicationSettings.UseWindowsAuthentication = true;
 
-			// Act	
+			// Act
 			ActionResult result = _userController.Login();
 
 			// Assert
@@ -185,7 +190,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Arrange
 			_applicationSettings.UseWindowsAuthentication = true;
 
-			// Act	
+			// Act
 			ActionResult result = _userController.Login(AdminEmail, AdminPassword, "");
 
 			// Assert
@@ -200,7 +205,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Arrange
 			_applicationSettings.UseWindowsAuthentication = false;
 
-			// Act	
+			// Act
 			ActionResult result = _userController.Login(AdminEmail, AdminPassword, "");
 
 			// Assert
@@ -214,7 +219,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Arrange
 			_applicationSettings.UseWindowsAuthentication = false;
 
-			// Act	
+			// Act
 			ActionResult result = _userController.Login(AdminEmail, AdminPassword, "http://www.google.com");
 
 			// Assert
@@ -228,7 +233,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Arrange
 			_applicationSettings.UseWindowsAuthentication = false;
 
-			// Act	
+			// Act
 			ActionResult result = _userController.Login("wrongemail", "wrongpassword", "");
 
 			// Assert
@@ -243,7 +248,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			_applicationSettings.UseWindowsAuthentication = false;
 			_userController.Request.QueryString.Add("ReturnUrl", "/filemanager/select");
 
-			// Act	
+			// Act
 			ActionResult result = _userController.Login("wrongemail", "wrongpassword", "");
 
 			// Assert
@@ -258,7 +263,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			_applicationSettings.UseWindowsAuthentication = false;
 			_mvcMockContainer.Request.Object.QueryString.Add("ReturnUrl", "/help");
 
-			// Act	
+			// Act
 			ActionResult result = _userController.Login("wrongemail", "wrongpassword", "");
 
 			// Assert
@@ -271,7 +276,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 		{
 			// Arrange
 
-			// Act	
+			// Act
 			ActionResult result = _userController.Logout();
 
 			// Assert
@@ -285,7 +290,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 		{
 			// Arrange
 
-			// Act	
+			// Act
 			_userController.Login(AdminEmail, AdminPassword, "");
 			ActionResult result = _userController.Signup(null, null);
 
@@ -302,7 +307,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			_settingsRepository.SiteSettings.AllowUserSignup = true;
 			_applicationSettings.UseWindowsAuthentication = true;
 
-			// Act	
+			// Act
 			ActionResult result = _userController.Signup(null, null);
 
 			// Assert
@@ -317,7 +322,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Arrange
 			_settingsRepository.SiteSettings.AllowUserSignup = false;
 
-			// Act	
+			// Act
 			ActionResult result = _userController.Signup(null, null);
 
 			// Assert
@@ -331,7 +336,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 		{
 			// Arrange
 			_applicationSettings.UseWindowsAuthentication = false;
-			
+
 			Core.Configuration.SiteSettings siteSettings = _settingsService.GetSiteSettings();
 			siteSettings.AllowUserSignup = true;
 
@@ -344,7 +349,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			model.Password = "password";
 			model.PasswordConfirmation = "password";
 
-			// Act	
+			// Act
 			ActionResult result = userController.Signup(model, null);
 
 			// Assert
@@ -359,7 +364,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 		{
 			// Arrange
 			_applicationSettings.UseWindowsAuthentication = false;
-			
+
 			Core.Configuration.SiteSettings siteSettings = _settingsService.GetSiteSettings();
 			siteSettings.AllowUserSignup = true;
 
@@ -390,7 +395,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			SignupEmailStub signupEmail = new SignupEmailStub(_applicationSettings, _settingsRepository, _emailClientMock); // change the signup email
 			UserController userController = new UserController(_applicationSettings, _userService, _userContext, _settingsService, signupEmail, null);
 			userController.SetFakeControllerContext();
-			
+
 			_userService.ThrowSecurityExceptionOnSignup = true;
 
 			UserViewModel model = new UserViewModel();
@@ -433,7 +438,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Arrange
 			_applicationSettings.UseWindowsAuthentication = false;
 
-			// Act	
+			// Act
 			ActionResult result = _userController.ResetPassword();
 
 			// Assert
@@ -447,7 +452,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Arrange
 			_applicationSettings.UseWindowsAuthentication = true;
 
-			// Act	
+			// Act
 			ActionResult result = _userController.ResetPassword();
 
 			// Assert
@@ -462,7 +467,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Arrange
 			_applicationSettings.UseWindowsAuthentication = true;
 
-			// Act	
+			// Act
 			ActionResult result = _userController.ResetPassword("someemail");
 
 			// Assert
@@ -482,7 +487,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			UserController userController = new UserController(_applicationSettings, _userService, _userContext, _settingsService, null, resetEmail);
 			userController.SetFakeControllerContext();
 
-			// Act	
+			// Act
 			ActionResult result = userController.ResetPassword("fake email");
 
 			// Assert
@@ -498,7 +503,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Arrange
 			_applicationSettings.UseWindowsAuthentication = false;
 			Core.Configuration.SiteSettings siteSettings = _settingsService.GetSiteSettings();
-			
+
 			string email = "test@test.com";
 			_userService.AddUser(email, "test", "test", false, true);
 			_userService.Users.First(x => x.Email == email).IsActivated = true;
@@ -507,7 +512,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			UserController userController = new UserController(_applicationSettings, _userService, _userContext, _settingsService, null, resetEmail);
 			userController.SetFakeControllerContext();
 
-			// Act	
+			// Act
 			ActionResult result = userController.ResetPassword(email);
 
 			// Assert
@@ -541,7 +546,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			userController.SetFakeControllerContext();
 			_userService.ResetPassword(AdminEmail);
 
-			// Act	
+			// Act
 			ActionResult result = userController.CompleteResetPassword(UserServiceMock.RESETKEY);
 
 			// Assert
@@ -564,7 +569,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			UserController userController = new UserController(_applicationSettings, _userService, _userContext, _settingsService, null, null);
 			userController.SetFakeControllerContext();
 
-			// Act	
+			// Act
 			ActionResult result = userController.CompleteResetPassword("invalidresetkey");
 
 			// Assert
@@ -578,7 +583,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Arrange
 			_applicationSettings.UseWindowsAuthentication = true;
 
-			// Act	
+			// Act
 			ActionResult result = _userController.CompleteResetPassword("resetkey");
 
 			// Assert
@@ -594,7 +599,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			UserViewModel model = new UserViewModel();
 			_applicationSettings.UseWindowsAuthentication = true;
 
-			// Act	
+			// Act
 			ActionResult result = _userController.CompleteResetPassword("key", model);
 
 			// Assert
@@ -616,7 +621,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			model.Password = "NewPassword";
 			model.PasswordConfirmation = "NewPassword";
 
-			// Act	
+			// Act
 			ActionResult result = _userController.CompleteResetPassword(UserServiceMock.RESETKEY, model);
 
 			// Assert
@@ -633,7 +638,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			model.Password = "NewPassword";
 			model.PasswordConfirmation = "NewPassword";
 
-			// Act	
+			// Act
 			ActionResult result = _userController.CompleteResetPassword("a key that doesn't exist", model);
 
 			// Assert
@@ -649,7 +654,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			model.Password = "NewPassword";
 			model.PasswordConfirmation = "DoesntMatch";
 
-			// Act	
+			// Act
 			ActionResult result = _userController.CompleteResetPassword(UserServiceMock.RESETKEY, model);
 
 			// Assert
@@ -670,7 +675,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			UserController userController = new UserController(_applicationSettings, _userService, _userContext, _settingsService, null, resetEmail);
 			userController.SetFakeControllerContext();
 
-			// Act	
+			// Act
 			ActionResult result = userController.ResendConfirmation("doesnt exist");
 
 			// Assert
@@ -693,7 +698,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			UserController userController = new UserController(_applicationSettings, _userService, _userContext, _settingsService, signupEmail, null);
 			userController.SetFakeControllerContext();
 
-			// Act	
+			// Act
 			ActionResult result = userController.ResendConfirmation(email);
 
 			// Assert
@@ -746,8 +751,8 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 		{
 			// Arrange
 			UserViewModel model = new UserViewModel();
-			
-			// Act	
+
+			// Act
 			ActionResult result = _userController.Profile(model);
 
 			// Assert
@@ -785,13 +790,13 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			model.ExistingUsername = "profiletest";
 			model.NewUsername = "newprofiletest";
 
-			// Act	
+			// Act
 			ActionResult result = userController.Profile(model);
 
 			// Assert
-			Assert.That(result, Is.TypeOf<HttpStatusCodeResult>());
+			Assert.That(result, Is.TypeOf<StatusCodeResult>());
 
-			HttpStatusCodeResult redirectResult = result as HttpStatusCodeResult;
+			StatusCodeResult redirectResult = result as StatusCodeResult;
 			Assert.That(redirectResult.StatusCode, Is.EqualTo(403));
 		}
 
@@ -816,7 +821,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			model.ExistingUsername = "profiletest";
 			model.NewUsername = "newprofiletest";
 
-			// Act	
+			// Act
 			ActionResult result = _userController.Profile(model) as ViewResult;
 
 			// Assert
@@ -848,7 +853,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			UserViewModel model = new UserViewModel(newUser);
 			model.Password = newPassword;
 
-			// Act	
+			// Act
 			ActionResult result = _userController.Profile(model);
 
 			// Assert
@@ -870,7 +875,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			_userContext.CurrentUser = "";
 			_applicationSettings.UseWindowsAuthentication = false;
 
-			// Act	
+			// Act
 			ActionResult result = _userController.Signup();
 
 			// Assert
@@ -885,7 +890,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			_settingsRepository.SiteSettings.AllowUserSignup = true;
 			_userContext.CurrentUser = Guid.NewGuid().ToString();
 
-			// Act	
+			// Act
 			ActionResult result = _userController.Signup();
 
 			// Assert
@@ -901,7 +906,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			UserViewModel model = new UserViewModel();
 			_settingsRepository.SiteSettings.AllowUserSignup = false;
 
-			// Act	
+			// Act
 			ActionResult result = _userController.Signup();
 
 			// Assert
@@ -917,7 +922,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			UserViewModel model = new UserViewModel();
 			_applicationSettings.UseWindowsAuthentication = true;
 
-			// Act	
+			// Act
 			ActionResult result = _userController.Signup();
 
 			// Assert

@@ -1,7 +1,6 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.Caching;
-using System.Web.Mvc;
 using NUnit.Framework;
 using Roadkill.Core;
 using Roadkill.Core.Cache;
@@ -11,6 +10,10 @@ using Roadkill.Core.Mvc.ViewModels;
 using Roadkill.Core.Plugins;
 using Roadkill.Core.Services;
 using Roadkill.Tests.Unit.StubsAndMocks;
+using Microsoft.AspNetCore.Mvc;
+
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Mvc.Controllers
 {
@@ -85,7 +88,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Assert
 			Assert.That(result, Is.Not.Null);
 			IEnumerable<PluginViewModel> pluginModels = result.ModelFromActionResult<IEnumerable<PluginViewModel>>();
-			Assert.NotNull(pluginModels, "Null model");
+			ClassicAssert.NotNull(pluginModels, "Null model");
 
 			List<PluginViewModel> pageModelList = pluginModels.ToList();
 
@@ -97,7 +100,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 		[Test]
 		public void edit_get_should_return_viewresult_and_model_with_known_values()
 		{
-			// Arrange		
+			// Arrange
 			TextPluginStub plugin = new TextPluginStub();
 			plugin.Repository = _settingsRepository;
 			plugin.PluginCache = _siteCache;
@@ -111,7 +114,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Assert
 			Assert.That(result, Is.Not.Null);
 			PluginViewModel model = result.ModelFromActionResult<PluginViewModel>();
-			Assert.NotNull(model, "Null model");
+			ClassicAssert.NotNull(model, "Null model");
 
 			Assert.That(model.Id, Is.EqualTo(plugin.Id));
 			Assert.That(model.Name, Is.EqualTo(plugin.Name));

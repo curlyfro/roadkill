@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.Caching;
@@ -14,6 +14,8 @@ using Roadkill.Core.Database.Repositories;
 using Roadkill.Core.Plugins;
 using Roadkill.Tests.Unit.StubsAndMocks;
 using PluginSettings = Roadkill.Core.Plugins.Settings;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Plugins
 {
@@ -46,13 +48,12 @@ namespace Roadkill.Tests.Unit.Plugins
 			string virtualPath = plugin.PluginVirtualPath;
 
 			// Assert
-			Assert.That(virtualPath, Is.StringContaining("Plugin1"));
-			Assert.That(virtualPath, Is.StringStarting("~/Plugins/"));
-			Assert.That(virtualPath, Is.Not.StringEnding("/"));
+			Assert.That(virtualPath, Does.Contain("Plugin1"));
+			Assert.That(virtualPath, Does.StartWith("~/Plugins/"));
+			Assert.That(virtualPath, Does.Not.EndWith("/"));
 		}
 
 		[Test]
-		[ExpectedException(typeof(PluginException))]
 		public void PluginVirtualPath_Should_Throw_Exception_When_Id_Is_Empty()
 		{
 			// Arrange
@@ -60,11 +61,12 @@ namespace Roadkill.Tests.Unit.Plugins
 			TextPluginStub plugin = new TextPluginStub(id, "name", "description");
 
 			// Act + Assert
-			string path = plugin.PluginVirtualPath;
+			Assert.Throws<PluginException>(() => {
+				string path = plugin.PluginVirtualPath;
+			});
 		}
 
 		[Test]
-		[ExpectedException(typeof(PluginException))]
 		public void DatabaseId_Should_Throw_Exception_When_Id_Is_Empty()
 		{
 			// Arrange
@@ -72,18 +74,21 @@ namespace Roadkill.Tests.Unit.Plugins
 			TextPluginStub plugin = new TextPluginStub(id, "name", "description");
 
 			// Act + Assert
-			Guid databaseId = plugin.DatabaseId;
+			Assert.Throws<PluginException>(() => {
+				Guid databaseId = plugin.DatabaseId;
+			});
 		}
 
 		[Test]
-		[ExpectedException(typeof(PluginException))]
 		public void DatabaseId_Should_Default_Version_To_1_If_Version_Is_Empty()
 		{
 			// Arrange
 			TextPluginStub plugin = new TextPluginStub("", "", "", "");
 
 			// Act + Assert
-			PluginSettings settings = plugin.Settings;
+			Assert.Throws<PluginException>(() => {
+				PluginSettings settings = plugin.Settings;
+			});
 		}
 
 		[Test]
@@ -202,19 +207,19 @@ namespace Roadkill.Tests.Unit.Plugins
 
 		[Test]
 		[Description("The SiteCache property should be injected at creation time by Structuremap")]
-		[ExpectedException(typeof(PluginException))]
 		public void Settings_Should_Throw_Exception_If_SiteCache_Is_Not_Set()
 		{
 			// Arrange
 			TextPluginStub plugin = new TextPluginStub();
 
 			// Act + Assert
-			PluginSettings settings = plugin.Settings;
+			Assert.Throws<PluginException>(() => {
+				PluginSettings settings = plugin.Settings;
+			});
 		}
 
 		[Test]
 		[Description("The pageRepository property should be injected at creation time by Structuremap")]
-		[ExpectedException(typeof(PluginException))]
 		public void Settings_Should_Throw_Exception_If_Repository_Is_Not_Set()
 		{
 			// Arrange
@@ -222,7 +227,9 @@ namespace Roadkill.Tests.Unit.Plugins
 			plugin.PluginCache = new SiteCache(new CacheMock());
 
 			// Act + Assert
-			PluginSettings settings = plugin.Settings;
+			Assert.Throws<PluginException>(() => {
+				PluginSettings settings = plugin.Settings;
+			});
 		}
 
 		[Test]
@@ -313,7 +320,6 @@ namespace Roadkill.Tests.Unit.Plugins
 		}
 
 		[Test]
-		[ExpectedException(typeof(PluginException))]
 		public void Settings_Should_Throw_Exception_If_Id_Is_Not_Set()
 		{
 			// Arrange
@@ -325,7 +331,9 @@ namespace Roadkill.Tests.Unit.Plugins
 			plugin.Repository = settingsRepositoryMock;
 
 			// Act + Assert
-			PluginSettings actualPluginSettings = plugin.Settings;
+			Assert.Throws<PluginException>(() => {
+				PluginSettings actualPluginSettings = plugin.Settings;
+			});
 		}
 
 		[Test]

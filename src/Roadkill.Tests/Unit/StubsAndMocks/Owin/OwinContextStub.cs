@@ -1,7 +1,9 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.IO;
+using Microsoft.AspNetCore.Owin;
 using Microsoft.Owin;
 using Microsoft.Owin.Security;
+
 
 namespace Roadkill.Tests.Unit.StubsAndMocks.Owin
 {

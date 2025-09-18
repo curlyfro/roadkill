@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Text;
 using Moq;
@@ -7,6 +7,8 @@ using Roadkill.Core.Configuration;
 using Roadkill.Core.Logging;
 using Roadkill.Core.Owin;
 using Roadkill.Tests.Unit.StubsAndMocks.Owin;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Owin
 {

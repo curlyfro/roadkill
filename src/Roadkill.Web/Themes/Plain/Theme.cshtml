@@ -16,10 +16,10 @@
 			<div id="header-wrapper">
 				<div class="container">
 					<div id="login-status">
-						@Html.Action("LoggedInAs", "User")
+						@await Html.PartialAsync("_LoggedInAs")
 					</div>
 					<div id="bootstrap-nav-menu">
-						@Html.Action("BootstrapNavMenu", "Home")
+						@await Html.PartialAsync("_BootstrapNavMenu")
 					</div>
 					<div id="search" class="searchbar navbar-right hidden-xs hidden-sm">
 						<input type="text" name="q" placeholder="@SiteStrings.Search_PlaceHolder" class="form-control" />

@@ -1,11 +1,14 @@
-﻿using System;
-using System.Web.Mvc;
+using System;
 using NUnit.Framework;
 using Roadkill.Core;
 using Roadkill.Core.Configuration;
 using Roadkill.Core.Mvc.Controllers;
 using Roadkill.Core.Mvc.ViewModels;
 using Roadkill.Tests.Unit.StubsAndMocks;
+using Microsoft.AspNetCore.Mvc;
+
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Mvc.Controllers
 {
@@ -54,7 +57,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Assert
 			JsonResult jsonResult = result.AssertResultIs<JsonResult>();
 
-			TestResult testResult = jsonResult.Data as TestResult;
+			TestResult testResult = jsonResult.Value as TestResult;
 			Assert.That(testResult, Is.Not.Null);
 			Assert.That(testResult.ErrorMessage, Is.EqualTo(""));
 			Assert.That(testResult.Success, Is.True);
@@ -117,7 +120,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Assert
 			JsonResult jsonResult = result.AssertResultIs<JsonResult>();
 
-			TestResult testResult = jsonResult.Data as TestResult;
+			TestResult testResult = jsonResult.Value as TestResult;
 			Assert.That(testResult, Is.Not.Null);
 			Assert.That(testResult.ErrorMessage, Is.EqualTo(""));
 			Assert.That(testResult.Success, Is.True);
@@ -149,9 +152,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 
 			// Assert
 			Assert.That(result, Is.Not.Null, "JsonResult");
-			Assert.That(result.JsonRequestBehavior, Is.EqualTo(JsonRequestBehavior.AllowGet));
-
-			TestResult data = result.Data as TestResult;
+			TestResult data = result.Value as TestResult;
 			Assert.That(data, Is.Not.Null);
 			Assert.That(data.Success, Is.True);
 			Assert.That(data.ErrorMessage, Is.Null.Or.Empty);
@@ -167,7 +168,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			JsonResult result = _configTesterController.TestAttachments(directory) as JsonResult;
 
 			// Assert
-			TestResult data = result.Data as TestResult;
+			TestResult data = result.Value as TestResult;
 			Assert.That(data.ErrorMessage, Is.Not.Null);
 			Assert.That(data.Success, Is.False);
 		}
@@ -184,9 +185,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 
 			// Assert
 			Assert.That(result, Is.Not.Null, "JsonResult");
-			Assert.That(result.JsonRequestBehavior, Is.EqualTo(JsonRequestBehavior.AllowGet));
-
-			TestResult data = result.Data as TestResult;
+			TestResult data = result.Value as TestResult;
 			Assert.That(data, Is.Not.Null);
 			Assert.That(data.Success, Is.True, data.ErrorMessage);
 			Assert.That(data.ErrorMessage, Is.Null.Or.Empty);
@@ -205,7 +204,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Assert
 			Assert.That(result, Is.Not.Null, "JsonResult");
 
-			TestResult data = result.Data as TestResult;
+			TestResult data = result.Value as TestResult;
 			Assert.That(data, Is.Not.Null);
 			Assert.That(data.Success, Is.False, data.ErrorMessage);
 			Assert.That(data.ErrorMessage, Is.Not.Null.Or.Empty);

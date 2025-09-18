@@ -1,9 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using System.Web.Mvc;
 using Moq;
 using NUnit.Framework;
 using Roadkill.Core;
@@ -15,6 +14,11 @@ using Roadkill.Core.Security;
 using Roadkill.Core.Services;
 using Roadkill.Plugins.SpecialPages.BuiltIn;
 using Roadkill.Tests.Unit.StubsAndMocks;
+using Microsoft.AspNetCore.Mvc;
+
+using NUnit.Framework.Legacy;
+using System.Reflection;
+
 
 namespace Roadkill.Tests.Unit.Plugins
 {
@@ -24,19 +28,25 @@ namespace Roadkill.Tests.Unit.Plugins
 	{
 		private MocksAndStubsContainer _container;
 		private SpecialPagesController _controller;
+		private PropertyInfo _randomGeneratorProperty;
 
 		[SetUp]
 		public void Setup()
 		{
 			_container = new MocksAndStubsContainer();
 			_controller = null; // not used
+
+			// Use reflection to get access to the protected/private RandomGenerator property
+			_randomGeneratorProperty = typeof(RandomPage).GetProperty("Random",
+				BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
 		}
 
 		[Test]
 		public void should_redirect_to_home_when_no_pages_exist()
 		{
 			// Arrange
-			RandomPage randomPage = new RandomPage(new RandomMock());
+			RandomPage randomPage = new RandomPage();
+			_randomGeneratorProperty.SetValue(randomPage, new RandomMock());
 			randomPage.PageService = _container.PageService;
 
 			// Act
@@ -59,7 +69,8 @@ namespace Roadkill.Tests.Unit.Plugins
 			_container.PageRepository.AddNewPage(new Page() { Id = 5, Title = "5" }, "text", "", DateTime.Now);
 
 
-			RandomPage randomPage = new RandomPage(new RandomMock());
+			RandomPage randomPage = new RandomPage();
+			_randomGeneratorProperty.SetValue(randomPage, new RandomMock());
 			randomPage.PageService = _container.PageService;
 
 			// Act

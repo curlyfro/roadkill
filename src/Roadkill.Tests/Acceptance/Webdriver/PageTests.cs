@@ -1,7 +1,9 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using OpenQA.Selenium;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Acceptance.Webdriver
 {

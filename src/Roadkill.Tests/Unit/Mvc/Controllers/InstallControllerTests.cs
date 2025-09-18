@@ -1,9 +1,7 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
-using System.Web.Mvc;
 using Moq;
-using MvcContrib.TestHelper;
 using NUnit.Framework;
 using Roadkill.Core.Configuration;
 using Roadkill.Core.Database;
@@ -12,6 +10,33 @@ using Roadkill.Core.Mvc.Controllers;
 using Roadkill.Core.Mvc.ViewModels;
 using Roadkill.Core.Services;
 using Roadkill.Tests.Unit.StubsAndMocks;
+using Microsoft.AspNetCore.Mvc;
+
+using NUnit.Framework.Legacy;
+
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+
+// Extension methods to replace MvcContrib.TestHelper functionality
+public static class ActionResultExtensions
+{
+    public static T AssertResultIs<T>(this ActionResult result) where T : ActionResult
+    {
+        ClassicAssert.IsInstanceOf<T>(result);
+        return (T)result;
+    }
+
+    public static ViewResult AssertViewRendered(this ViewResult viewResult)
+    {
+        return viewResult;
+    }
+
+    public static T ModelFromActionResult<T>(this ViewResult viewResult)
+    {
+        ClassicAssert.IsInstanceOf<T>(viewResult.Model);
+        return (T)viewResult.Model;
+    }
+}
+
 
 namespace Roadkill.Tests.Unit.Mvc.Controllers
 {
@@ -62,7 +87,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			viewResult.AssertViewRendered();
 
 			IEnumerable<LanguageViewModel> models = viewResult.ModelFromActionResult<IEnumerable<LanguageViewModel>>();
-			Assert.NotNull(models, "Null model");
+			ClassicAssert.NotNull(models, "Null model");
 			Assert.That(models.Count(), Is.GreaterThanOrEqualTo(1));
 			Assert.That(Thread.CurrentThread.CurrentUICulture.Name, Is.EqualTo("en"));
 		}
@@ -81,7 +106,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			viewResult.AssertViewRendered();
 
 			LanguageViewModel model = viewResult.ModelFromActionResult<LanguageViewModel>();
-			Assert.NotNull(model, "Null model");
+			ClassicAssert.NotNull(model, "Null model");
 			Assert.That(model.Code, Is.EqualTo(hinduCode));
 
 			Assert.That(Thread.CurrentThread.CurrentUICulture.Name, Is.EqualTo(hinduCode));
@@ -101,7 +126,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			viewResult.AssertViewRendered();
 
 			SettingsViewModel model = viewResult.ModelFromActionResult<SettingsViewModel>();
-			Assert.NotNull(model, "Null model");
+			ClassicAssert.NotNull(model, "Null model");
 		}
 
 		[Test]
@@ -135,9 +160,9 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			viewResult.AssertViewRendered();
 
 			SettingsViewModel model = viewResult.ModelFromActionResult<SettingsViewModel>();
-			Assert.NotNull(model, "Null model");
+			ClassicAssert.NotNull(model, "Null model");
 
-			/* The view is responsible for passing these across, 
+			/* The view is responsible for passing these across,
 			   but this gives a rough indication that no data is lost between steps */
 			Assert.That(model.ConnectionString, Is.EqualTo(existingModel.ConnectionString));
 			Assert.That(model.SiteUrl, Is.EqualTo(existingModel.SiteUrl));
@@ -188,7 +213,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			viewResult.AssertViewRendered();
 
 			SettingsViewModel model = viewResult.ModelFromActionResult<SettingsViewModel>();
-			Assert.NotNull(model, "Null model");
+			ClassicAssert.NotNull(model, "Null model");
 
 			Assert.That(model.AdminRoleName, Is.EqualTo("Admin"));
 			Assert.That(model.EditorRoleName, Is.EqualTo("Editor"));
@@ -209,7 +234,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			viewResult.AssertViewRendered();
 
 			SettingsViewModel model = viewResult.ModelFromActionResult<SettingsViewModel>();
-			Assert.NotNull(model, "Null model");
+			ClassicAssert.NotNull(model, "Null model");
 
 			Assert.That(model.AllowedFileTypes, Is.EqualTo("jpg,png,gif,zip,xml,pdf"));
 			Assert.That(model.AttachmentsFolder, Is.EqualTo("~/App_Data/Attachments"));
@@ -233,7 +258,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			viewResult.AssertViewRendered();
 
 			SettingsViewModel model = viewResult.ModelFromActionResult<SettingsViewModel>();
-			Assert.NotNull(model, "Null model");
+			ClassicAssert.NotNull(model, "Null model");
 		}
 
 		[Test]
@@ -249,7 +274,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			Assert.That(_configReaderWriter.InstallStateReset, Is.True);
 
 			string error = _installController.ModelState["An error occurred installing"].Errors[0].ErrorMessage;
-			Assert.That(error, Is.StringStarting("Object reference not set to an instance of an object"), error);
+			Assert.That(error, Does.StartWith("Object reference not set to an instance of an object"), error);
 		}
 
 		[Test]
@@ -300,7 +325,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			Assert.That(appSettings.UseObjectCache, Is.True);
 			Assert.That(appSettings.UseBrowserCache, Is.True);
 
-			SiteSettings settings = _installerRepository.SiteSettings;	
+			SiteSettings settings = _installerRepository.SiteSettings;
 			Assert.That(settings.AllowedFileTypes, Is.EqualTo("jpg,png,gif,zip,xml,pdf"));
 			Assert.That(settings.MarkupType, Is.EqualTo("Creole"));
 			Assert.That(settings.Theme, Is.EqualTo("Responsive"));

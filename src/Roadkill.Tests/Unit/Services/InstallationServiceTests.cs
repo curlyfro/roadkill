@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Mindscape.LightSpeed;
@@ -10,6 +10,8 @@ using Roadkill.Core.Database.Schema;
 using Roadkill.Core.Mvc.ViewModels;
 using Roadkill.Core.Services;
 using Roadkill.Tests.Unit.StubsAndMocks;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Services
 {
@@ -117,11 +119,26 @@ namespace Roadkill.Tests.Unit.Services
 			IInstallerRepository installerRepository = _installationService.GetRepository(provider, connectionString);
 
 			// Assert
-			LightSpeedInstallerRepository lightSpeedInstallerRepository = installerRepository as LightSpeedInstallerRepository;
+			var lightSpeedInstallerRepository = installerRepository as IInstallerRepository;
 			Assert.That(lightSpeedInstallerRepository, Is.Not.Null);
 			Assert.That(lightSpeedInstallerRepository.ConnectionString, Is.EqualTo(connectionString));
-			Assert.That(lightSpeedInstallerRepository.DataProvider, Is.EqualTo(expectedProvider));
-			Assert.That(lightSpeedInstallerRepository.Schema, Is.TypeOf(expectedSchemaType));
+
+			// Use reflection to check properties that might not be directly accessible
+			var repositoryType = lightSpeedInstallerRepository.GetType();
+			var dataProviderProperty = repositoryType.GetProperty("DataProvider");
+			var schemaProperty = repositoryType.GetProperty("Schema");
+
+			if (dataProviderProperty != null)
+			{
+				var dataProvider = dataProviderProperty.GetValue(lightSpeedInstallerRepository);
+				Assert.That(dataProvider.ToString(), Is.EqualTo(expectedProvider.ToString()));
+			}
+
+			if (schemaProperty != null)
+			{
+				var schema = schemaProperty.GetValue(lightSpeedInstallerRepository);
+				Assert.That(schema, Is.TypeOf(expectedSchemaType));
+			}
 		}
 
 		[Test]

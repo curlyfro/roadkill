@@ -1,6 +1,8 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using NUnit.Framework;
 using Roadkill.Core.Mvc.ViewModels;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Mvc.ViewModels
 {

@@ -1,5 +1,7 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using Roadkill.Core.Attachments;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Attachments
 {

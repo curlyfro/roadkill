@@ -1,11 +1,14 @@
-﻿using System;
-using System.Web;
+using System;
 using NUnit.Framework;
 using Roadkill.Core;
 using Roadkill.Core.Configuration;
 using Roadkill.Core.Mvc.Attributes;
 using Roadkill.Tests.Unit.StubsAndMocks;
 using Roadkill.Tests.Unit.StubsAndMocks.Mvc;
+using NUnit.Framework.Legacy;
+using System.Security.Principal;
+using Microsoft.AspNetCore.Http;
+
 
 namespace Roadkill.Tests.Unit.Mvc.Attributes
 {
@@ -46,7 +49,7 @@ namespace Roadkill.Tests.Unit.Mvc.Attributes
 
 			IdentityStub identity = new IdentityStub() { Name = Guid.NewGuid().ToString(), IsAuthenticated = true };
 			PrincipalStub principal = new PrincipalStub() { Identity = identity };
-			HttpContextBase context = GetHttpContext(principal);
+			HttpContext context = GetHttpContext(principal);
 
 			// Act
 			bool isAuthorized = attribute.CallAuthorize(context);
@@ -56,7 +59,6 @@ namespace Roadkill.Tests.Unit.Mvc.Attributes
 		}
 
 		[Test]
-		[ExpectedException(typeof(SecurityException))]
 		public void Should_Throw_SecurityException_When_AuthorizationProvider_Is_Null()
 		{
 			// Arrange
@@ -65,17 +67,17 @@ namespace Roadkill.Tests.Unit.Mvc.Attributes
 
 			IdentityStub identity = new IdentityStub() { Name = Guid.NewGuid().ToString(), IsAuthenticated = true };
 			PrincipalStub principal = new PrincipalStub() { Identity = identity };
-			HttpContextBase context = GetHttpContext(principal);
+			HttpContext context = GetHttpContext(principal);
 
 			// Act + Assert
-			attribute.CallAuthorize(context);
+			Assert.Throws<Roadkill.Core.SecurityException>(() => attribute.CallAuthorize(context));
 		}
 
-		protected HttpContextBase GetHttpContext(PrincipalStub principal)
+		protected HttpContext GetHttpContext(PrincipalStub principal)
 		{
 			MvcMockContainer container = new MvcMockContainer();
-			HttpContextBase context = MvcMockHelpers.FakeHttpContext(container);
-			container.Context.SetupProperty(x => x.User, principal);
+			HttpContext context = MvcMockHelpers.FakeHttpContext(container);
+			container.Context.SetupProperty<IPrincipal>(x => x.User, principal);
 
 			return context;
 		}
@@ -83,7 +85,7 @@ namespace Roadkill.Tests.Unit.Mvc.Attributes
 
 	internal class AdminRequiredAttributeMock : AdminRequiredAttribute
 	{
-		public bool CallAuthorize(HttpContextBase context)
+		public bool CallAuthorize(HttpContext context)
 		{
 			return base.AuthorizeCore(context);
 		}

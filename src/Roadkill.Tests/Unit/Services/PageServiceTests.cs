@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -9,6 +9,8 @@ using Roadkill.Core.Database;
 using Roadkill.Core.Mvc.ViewModels;
 using Roadkill.Core.Services;
 using Roadkill.Tests.Unit.StubsAndMocks;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Services
 {
@@ -160,7 +162,7 @@ namespace Roadkill.Tests.Unit.Services
 				IsLocked = true
 			};
 
-			SetUserContext(_editorUser);	
+			SetUserContext(_editorUser);
 
 			// Act
 			PageViewModel newModel = _pageService.AddPage(model);
@@ -326,10 +328,10 @@ namespace Roadkill.Tests.Unit.Services
 			string xml = _pageService.ExportToXml();
 
 			// Assert
-			Assert.That(xml, Is.StringContaining("<?xml"));
-			Assert.That(xml, Is.StringContaining("<ArrayOfPageViewModel"));
-			Assert.That(xml, Is.StringContaining("<Id>1</Id>"));
-			Assert.That(xml, Is.StringContaining("<Id>2</Id>"));
+			Assert.That(xml, Does.Contain("<?xml"));
+			Assert.That(xml, Does.Contain("<ArrayOfPageViewModel"));
+			Assert.That(xml, Does.Contain("<Id>1</Id>"));
+			Assert.That(xml, Does.Contain("<Id>2</Id>"));
 		}
 
 		[Test]
@@ -388,7 +390,7 @@ namespace Roadkill.Tests.Unit.Services
 			Assert.That(_pageRepository.AllPageContents().Count(), Is.EqualTo(0));
 		}
 
-		
+
 		[Test]
 		public void getbootstrapnavmenu_should_return_expected_default_html()
 		{
@@ -410,7 +412,7 @@ namespace Roadkill.Tests.Unit.Services
 			string actualHtml = _pageService.GetBootStrapNavMenu(_context);
 
 			// Assert
-			Assert.That(actualHtml, Is.StringStarting(expectedHtml), actualHtml);
+			Assert.That(actualHtml, Does.StartWith(expectedHtml), actualHtml);
 		}
 
 		[Test]
@@ -425,7 +427,7 @@ namespace Roadkill.Tests.Unit.Services
 			string actualHtml = _pageService.GetMenu(_context);
 
 			// Assert
-			Assert.That(actualHtml, Is.StringStarting(expectedHtml), actualHtml);
+			Assert.That(actualHtml, Does.StartWith(expectedHtml), actualHtml);
 		}
 
 		[Test]

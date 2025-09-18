@@ -1,4 +1,3 @@
-﻿using System.Web.Mvc;
 using NUnit.Framework;
 using Roadkill.Core;
 using Roadkill.Core.Configuration;
@@ -8,6 +7,13 @@ using Roadkill.Core.Security;
 using Roadkill.Core.Services;
 using Roadkill.Tests.Unit.StubsAndMocks;
 using Roadkill.Tests.Unit.StubsAndMocks.Mvc;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+using System.Collections.Generic;
+using Microsoft.AspNetCore.Mvc.Controllers;
+
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Mvc.Controllers
 {
@@ -52,8 +58,8 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 		{
 			// Arrange
 			_applicationSettings.Installed = false;
-			ActionExecutingContext filterContext = new ActionExecutingContext();
-			filterContext.Controller = _controller;
+			var actionContext = new ActionContext();
+			var filterContext = new ActionExecutingContext(actionContext, new List<IFilterMetadata>(), new Dictionary<string, object>(), _controller);
 
 			// Act
 			_controller.CallOnActionExecuting(filterContext);
@@ -70,8 +76,8 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Arrange
 			_applicationSettings.Installed = false;
 			InstallControllerStub installController = new InstallControllerStub(_applicationSettings, _configReaderWriter, _installationService, _databaseTester);
-			ActionExecutingContext filterContext = new ActionExecutingContext();
-			filterContext.Controller = installController;
+			var actionContext = new ActionContext();
+			var filterContext = new ActionExecutingContext(actionContext, new List<IFilterMetadata>(), new Dictionary<string, object>(), installController);
 
 			// Act
 			installController.CallOnActionExecuting(filterContext);
@@ -87,8 +93,8 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			_applicationSettings.Installed = true;
 			_userService.LoggedInUserId = "mrblah";
 
-			ActionExecutingContext filterContext = new ActionExecutingContext();
-			filterContext.Controller = _controller;
+			var actionContext = new ActionContext();
+			var filterContext = new ActionExecutingContext(actionContext, new List<IFilterMetadata>(), new Dictionary<string, object>(), _controller);
 
 			// Act
 			_controller.CallOnActionExecuting(filterContext);
@@ -105,9 +111,9 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 	// These stubs let the tests call OnActionExecuting (without resorting to a tangle of Moq setups)
 	//
 
-	public class ControllerBaseStub : Roadkill.Core.Mvc.Controllers.ControllerBase
+	public class ControllerBaseStub : Microsoft.AspNetCore.Mvc.Controller
 	{
-		public ControllerBaseStub(ApplicationSettings settings, UserServiceBase userService, IUserContext context, 
+		public ControllerBaseStub(ApplicationSettings settings, UserServiceBase userService, IUserContext context,
 			SettingsService settingsService) : base(settings, userService, context, settingsService)
 		{
 
@@ -119,7 +125,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 		}
 	}
 
-	internal class InstallControllerStub : InstallController
+	internal class InstallControllerStub : Microsoft.AspNetCore.Mvc.Controller
 	{
 		public InstallControllerStub(ApplicationSettings settings, ConfigReaderWriter configReaderWriter, IInstallationService installationService, IDatabaseTester databaseTester)
 			: base(settings, configReaderWriter, installationService, databaseTester)

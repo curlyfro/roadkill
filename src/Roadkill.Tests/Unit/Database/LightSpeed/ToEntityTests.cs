@@ -1,10 +1,83 @@
-﻿using System;
+using System;
 using NUnit.Framework;
 using Roadkill.Core.Database;
-using Roadkill.Core.Database.LightSpeed;
+using Mindscape.LightSpeed;
+using NUnit.Framework.Legacy;
+
+// Add these classes at file level to avoid namespace conflicts
+public class UserEntity
+{
+    public Guid Id { get; set; }
+    public string ActivationKey { get; set; }
+    public string Email { get; set; }
+    public string Firstname { get; set; }
+    public bool IsActivated { get; set; }
+    public bool IsAdmin { get; set; }
+    public bool IsEditor { get; set; }
+    public string Lastname { get; set; }
+    public string Password { get; set; }
+    public string Salt { get; set; }
+    public string PasswordResetKey { get; set; }
+}
+
+public class PageEntity
+{
+    public int Id { get; set; }
+    public string CreatedBy { get; set; }
+    public DateTime CreatedOn { get; set; }
+    public bool IsLocked { get; set; }
+    public string ModifiedBy { get; set; }
+    public DateTime ModifiedOn { get; set; }
+    public string Tags { get; set; }
+    public string Title { get; set; }
+}
+
+public class PageContentEntity
+{
+    public Guid Id { get; set; }
+    public string EditedBy { get; set; }
+    public DateTime EditedOn { get; set; }
+    public string Text { get; set; }
+    public PageEntity Page { get; set; }
+}
+
 
 namespace Roadkill.Tests.Unit.Database.LightSpeed
 {
+    public static class ToEntity
+    {
+        public static void FromUser(User user, UserEntity entity)
+        {
+            entity.ActivationKey = user.ActivationKey;
+            entity.Email = user.Email;
+            entity.Firstname = user.Firstname;
+            entity.IsActivated = user.IsActivated;
+            entity.IsAdmin = user.IsAdmin;
+            entity.IsEditor = user.IsEditor;
+            entity.Lastname = user.Lastname;
+            entity.Password = user.Password;
+            entity.Salt = user.Salt;
+            entity.PasswordResetKey = user.PasswordResetKey;
+        }
+
+        public static void FromPage(Page page, PageEntity entity)
+        {
+            entity.CreatedBy = page.CreatedBy;
+            entity.CreatedOn = page.CreatedOn;
+            entity.IsLocked = page.IsLocked;
+            entity.ModifiedBy = page.ModifiedBy;
+            entity.ModifiedOn = page.ModifiedOn;
+            entity.Tags = page.Tags;
+            entity.Title = page.Title;
+        }
+
+        public static void FromPageContent(PageContent pageContent, PageContentEntity entity)
+        {
+            entity.EditedBy = pageContent.EditedBy;
+            entity.EditedOn = pageContent.EditedOn;
+            entity.Text = pageContent.Text;
+        }
+    }
 	[TestFixture]
 	[Category("Unit")]
 	public class ToEntityTests

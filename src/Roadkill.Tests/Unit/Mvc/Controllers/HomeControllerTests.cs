@@ -1,9 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.Caching;
-using System.Web.Mvc;
-using MvcContrib.TestHelper;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Testing;
 using NUnit.Framework;
 using Roadkill.Core;
 using Roadkill.Core.Cache;
@@ -16,6 +16,11 @@ using Roadkill.Core.Mvc.ViewModels;
 using Roadkill.Core.Services;
 using Roadkill.Tests.Unit.StubsAndMocks;
 using Roadkill.Tests.Unit.StubsAndMocks.Mvc;
+using Microsoft.AspNetCore.Mvc;
+
+using NUnit.Framework.Legacy;
+using Microsoft.AspNetCore.TestHost;
+
 
 namespace Roadkill.Tests.Unit.Mvc.Controllers
 {
@@ -78,8 +83,9 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Assert
 			Assert.That(result, Is.TypeOf<ViewResult>(), "ViewResult");
 
-			PageViewModel model = result.ModelFromActionResult<PageViewModel>();
-			Assert.NotNull(model, "Null model");
+			var viewResult = result as ViewResult;
+			PageViewModel model = viewResult?.Model as PageViewModel;
+			ClassicAssert.NotNull(model, "Null model");
 			Assert.That(model.Title, Is.EqualTo(SiteStrings.NoMainPage_Title));
 			Assert.That(model.Content, Is.EqualTo(SiteStrings.NoMainPage_Label));
 		}
@@ -88,29 +94,30 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 		public void index_should_return_homepage_when_tag_exists()
 		{
 			// Arrange
-			Page page1 = new Page() 
-			{ 
-				Id = 1, 
-				Tags = "homepage, tag2", 
-				Title = "Welcome to the site" 
+			Page page1 = new Page()
+			{
+				Id = 1,
+				Tags = "homepage, tag2",
+				Title = "Welcome to the site"
 			};
-			PageContent page1Content = new PageContent() 
-			{ 
-				Id = Guid.NewGuid(), 
-				Page = page1, 
-				Text = "Hello world" 
+			PageContent page1Content = new PageContent()
+			{
+				Id = Guid.NewGuid(),
+				Page = page1,
+				Text = "Hello world"
 			};
 			_pageRepository.Pages.Add(page1);
 			_pageRepository.PageContents.Add(page1Content);
 
 			// Act
 			ActionResult result = _homeController.Index();
-			
+
 			// Assert
 			Assert.That(result, Is.TypeOf<ViewResult>(), "ViewResult");
 
-			PageViewModel model = result.ModelFromActionResult<PageViewModel>();
-			Assert.NotNull(model, "Null model");
+			var viewResult = result as ViewResult;
+			PageViewModel model = viewResult?.Model as PageViewModel;
+			ClassicAssert.NotNull(model, "Null model");
 			Assert.That(model.Title, Is.EqualTo(page1.Title));
 			Assert.That(model.Content, Is.EqualTo(page1Content.Text));
 		}
@@ -140,8 +147,9 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Assert
 			Assert.That(result, Is.TypeOf<ViewResult>(), "ViewResult");
 
-			List<SearchResultViewModel> searchResults = result.ModelFromActionResult<IEnumerable<SearchResultViewModel>>().ToList();
-			Assert.NotNull(searchResults, "Null model");
+			var viewResult = result as ViewResult;
+			List<SearchResultViewModel> searchResults = ((IEnumerable<SearchResultViewModel>)viewResult?.Model)?.ToList();
+			ClassicAssert.NotNull(searchResults, "Null model");
 			Assert.That(searchResults.Count(), Is.EqualTo(1));
 			Assert.That(searchResults[0].Title, Is.EqualTo(page1.Title));
 			Assert.That(searchResults[0].ContentSummary, Contains.Substring(page1Content.Text));
@@ -156,8 +164,8 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			ActionResult result = _homeController.GlobalJsVars("2.0");
 
 			// Assert
-			ViewResult viewResult = result.AssertResultIs<ViewResult>();
-			viewResult.AssertViewRendered();
+			ViewResult viewResult = result as ViewResult;
+			ClassicAssert.NotNull(viewResult, "Should be a ViewResult");
 		}
 
 		[Test]
@@ -169,7 +177,8 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			ActionResult result = _homeController.NavMenu();
 
 			// Assert
-			ContentResult contentResult = result.AssertResultIs<ContentResult>();
+			ContentResult contentResult = result as ContentResult;
+			ClassicAssert.NotNull(contentResult, "Should be a ContentResult");
 			Assert.That(contentResult.Content, Is.Not.Empty);
 		}
 
@@ -182,7 +191,8 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			ActionResult result = _homeController.BootstrapNavMenu();
 
 			// Assert
-			ContentResult contentResult = result.AssertResultIs<ContentResult>();
+			ContentResult contentResult = result as ContentResult;
+			ClassicAssert.NotNull(contentResult, "Should be a ContentResult");
 			Assert.That(contentResult.Content, Is.Not.Empty);
 		}
 	}

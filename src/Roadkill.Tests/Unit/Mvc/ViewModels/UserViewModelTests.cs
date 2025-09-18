@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,6 +8,8 @@ using Roadkill.Core.Configuration;
 using Roadkill.Core.Database;
 using Roadkill.Core.Mvc.ViewModels;
 using Roadkill.Tests.Unit.StubsAndMocks;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Mvc.ViewModels
 {
@@ -66,30 +68,27 @@ namespace Roadkill.Tests.Unit.Mvc.ViewModels
 		}
 
 		[Test]
-		[ExpectedException(typeof(ArgumentNullException))]
 		public void Constructor_Should_Throw_ArgumentException_When_User_Object_Is_Null()
 		{
 			// Arrange
 			User user = null;
 
 			// Act + Assert
-			UserViewModel model = new UserViewModel(user);
+			Assert.Throws<ArgumentNullException>(() => new UserViewModel(user));
 		}
 
 		[Test]
-		[ExpectedException(typeof(ArgumentNullException))]
 		public void Constructor_Should_Throw_ArgumentException_When_Settings_Is_Null()
 		{
 			// Arrange + Act + Assert
-			UserViewModel model = new UserViewModel(null, new UserServiceStub());
+			Assert.Throws<ArgumentNullException>(() => new UserViewModel(null, new UserServiceStub()));
 		}
 
 		[Test]
-		[ExpectedException(typeof(ArgumentNullException))]
 		public void Constructor_Should_Throw_ArgumentException_When_UserService_Is_Null()
 		{
 			// Arrange + Act + Assert
-			UserViewModel model = new UserViewModel(new ApplicationSettings(), null);
+			Assert.Throws<ArgumentNullException>(() => new UserViewModel(new ApplicationSettings(), null));
 		}
 
 		[Test]
@@ -118,7 +117,7 @@ namespace Roadkill.Tests.Unit.Mvc.ViewModels
 			user2.ExistingEmail = "user2@email.com";
 
 			// Assert
-			Assert.False(user1.Equals(user2));
+			ClassicAssert.False(user1.Equals(user2));
 		}
 
 		[Test]

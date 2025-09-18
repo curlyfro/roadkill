@@ -1,9 +1,12 @@
-﻿using System;
+using System;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Reflection;
-using System.Web.Mvc;
 using NUnit.Framework;
+using Microsoft.AspNetCore.Mvc;
+
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit
 {
@@ -46,7 +49,7 @@ namespace Roadkill.Tests.Unit
 							 .Cast<HttpGetAttribute>()
 							 .SingleOrDefault();
 
-			Assert.That(postAttribute != null && getAttribute == null,
+			ClassicAssert.IsTrue(postAttribute != null && getAttribute == null,
 				"{0}.{1} does not have [HttpPost] attribute", controller.GetType().Name, actionMethod.Name);
 		}
 
@@ -54,7 +57,7 @@ namespace Roadkill.Tests.Unit
 		{
 			T newResult = result as T;
 			if (newResult == null)
-				Assert.Fail("Expected '{0}' but was '{1}'", typeof(T).Name, result.GetType().Name);
+				Assert.Fail(string.Format("Expected '{0}' but was '{1}'", typeof(T).Name, result.GetType().Name));
 
 			return newResult;
 		}

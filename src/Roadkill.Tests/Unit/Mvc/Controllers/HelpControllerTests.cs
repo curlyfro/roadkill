@@ -1,5 +1,4 @@
-﻿using System;
-using System.Web.Mvc;
+using System;
 using NUnit.Framework;
 using Roadkill.Core;
 using Roadkill.Core.Configuration;
@@ -8,6 +7,10 @@ using Roadkill.Core.Mvc.Controllers;
 using Roadkill.Core.Mvc.ViewModels;
 using Roadkill.Core.Services;
 using Roadkill.Tests.Unit.StubsAndMocks;
+using Microsoft.AspNetCore.Mvc;
+
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Mvc.Controllers
 {
@@ -78,7 +81,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			Assert.That(result, Is.Not.Null);
 
 			PageViewModel model = result.ModelFromActionResult<PageViewModel>();
-			Assert.NotNull(model, "Null model");
+			ClassicAssert.NotNull(model, "Null model");
 			Assert.That(model.Id, Is.EqualTo(aboutPage.Id));
 			Assert.That(model.Title, Is.EqualTo(aboutPage.Title));
 		}

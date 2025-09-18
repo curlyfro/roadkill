@@ -1,5 +1,7 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using Roadkill.Core.Database;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Database
 {
@@ -23,11 +25,11 @@ namespace Roadkill.Tests.Unit.Database
 			var info = new RepositoryInfo("SqlDB", "A Sql Server Mongo Redis Document Store");
 
 			// Act + Assert
-			Assert.True(info == "sqldb");
-			Assert.True("sqldb" == info);
+			ClassicAssert.True(info == "sqldb");
+			ClassicAssert.True("sqldb" == info);
 
-			Assert.True(info != "foo");
-			Assert.True("foo" != info);
+			ClassicAssert.True(info != "foo");
+			ClassicAssert.True("foo" != info);
 		}
 
 		[Test]
@@ -38,17 +40,17 @@ namespace Roadkill.Tests.Unit.Database
 			RepositoryInfo nullInfo = null;
 
 			// Act + Assert
-			Assert.True(nullInfo == null);
+			ClassicAssert.True(nullInfo == null);
 
-			Assert.False(info == null);
-			Assert.False(null == info);
-			Assert.False(info == "");
-			Assert.False("" == info);
+			ClassicAssert.False(info == null);
+			ClassicAssert.False(null == info);
+			ClassicAssert.False(info == "");
+			ClassicAssert.False("" == info);
 
-			Assert.True(info != null);
-			Assert.True(null != info);		
-			Assert.True(info != "");
-			Assert.True("" != info);
+			ClassicAssert.True(info != null);
+			ClassicAssert.True(null != info);
+			ClassicAssert.True(info != "");
+			ClassicAssert.True("" != info);
 		}
 
 		[Test]
@@ -58,7 +60,7 @@ namespace Roadkill.Tests.Unit.Database
 			var info = new RepositoryInfo("SqlDB", "A Sql Server Mongo Redis Document Store");
 
 			// Act + Assert
-			Assert.True(info.Equals(new RepositoryInfo("sqldb", "notused")));
+			ClassicAssert.True(info.Equals(new RepositoryInfo("sqldb", "notused")));
 		}
 	}
 }

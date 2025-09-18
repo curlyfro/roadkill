@@ -1,10 +1,11 @@
-﻿using System;
+using System;
 using System.Configuration;
 using Mindscape.LightSpeed;
 using NUnit.Framework;
 using Roadkill.Core.Configuration;
 using Roadkill.Core.Database;
-using Roadkill.Core.Database.LightSpeed;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Acceptance.Headless.RestApi
 {
@@ -17,7 +18,7 @@ namespace Roadkill.Tests.Acceptance.Headless.RestApi
 		protected static readonly Guid ADMIN_ID = TestConstants.ADMIN_ID;
 		protected string BaseUrl;
 
-		[TestFixtureSetUp]
+		[OneTimeSetUp]
 		public void TestFixtureSetUp()
 		{
 			TestHelpers.CreateIisTestSite();

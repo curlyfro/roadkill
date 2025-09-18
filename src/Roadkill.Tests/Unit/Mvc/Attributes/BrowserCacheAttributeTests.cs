@@ -1,6 +1,4 @@
-﻿using System;
-using System.Web;
-using System.Web.Mvc;
+using System;
 using Moq;
 using NUnit.Framework;
 using Roadkill.Core.Cache;
@@ -11,6 +9,13 @@ using Roadkill.Core.Mvc.Attributes;
 using Roadkill.Core.Mvc.Controllers;
 using Roadkill.Tests.Unit.StubsAndMocks;
 using Roadkill.Tests.Unit.StubsAndMocks.Mvc;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+
+using NUnit.Framework.Legacy;
+
+using Microsoft.AspNetCore.Http;
+
 
 namespace Roadkill.Tests.Unit.Mvc.Attributes
 {
@@ -58,7 +63,7 @@ namespace Roadkill.Tests.Unit.Mvc.Attributes
 			attribute.OnResultExecuted(filterContext);
 
 			// Assert
-			Assert.That(filterContext.Result, Is.Not.TypeOf<HttpStatusCodeResult>());
+			Assert.That(filterContext.Result, Is.Not.TypeOf<StatusCodeResult>());
 		}
 
 		[Test]
@@ -77,7 +82,7 @@ namespace Roadkill.Tests.Unit.Mvc.Attributes
 			attribute.OnResultExecuted(filterContext);
 
 			// Assert
-			Assert.That(filterContext.Result, Is.Not.TypeOf<HttpStatusCodeResult>());
+			Assert.That(filterContext.Result, Is.Not.TypeOf<StatusCodeResult>());
 		}
 
 		[Test]
@@ -96,7 +101,7 @@ namespace Roadkill.Tests.Unit.Mvc.Attributes
 			attribute.OnResultExecuted(filterContext);
 
 			// Assert
-			Assert.That(filterContext.Result, Is.Not.TypeOf<HttpStatusCodeResult>());
+			Assert.That(filterContext.Result, Is.Not.TypeOf<StatusCodeResult>());
 		}
 
 		[Test]
@@ -114,7 +119,7 @@ namespace Roadkill.Tests.Unit.Mvc.Attributes
 
 			// Assert
 			Assert.That(filterContext.HttpContext.Response.StatusCode, Is.EqualTo(200));
-			Assert.That(filterContext.Result, Is.Not.TypeOf<HttpStatusCodeResult>());
+			Assert.That(filterContext.Result, Is.Not.TypeOf<StatusCodeResult>());
 		}
 
 		[Test]
@@ -134,7 +139,7 @@ namespace Roadkill.Tests.Unit.Mvc.Attributes
 
 			// Assert
 			Assert.That(filterContext.HttpContext.Response.StatusCode, Is.EqualTo(200));
-			Assert.That(filterContext.Result, Is.Not.TypeOf<HttpStatusCodeResult>());
+			Assert.That(filterContext.Result, Is.Not.TypeOf<StatusCodeResult>());
 		}
 
 		[Test]
@@ -154,7 +159,7 @@ namespace Roadkill.Tests.Unit.Mvc.Attributes
 
 			// Assert
 			Assert.That(filterContext.HttpContext.Response.StatusCode, Is.EqualTo(304));
-			Assert.That(filterContext.Result, Is.TypeOf<HttpStatusCodeResult>());
+			Assert.That(filterContext.Result, Is.TypeOf<StatusCodeResult>());
 		}
 
 		[Test]
@@ -162,7 +167,7 @@ namespace Roadkill.Tests.Unit.Mvc.Attributes
 		{
 			// The file date and the browser date always match for a 304 status, the browser will never send back a more recent date,
 			// i.e. "Has the file changed since this date I've stored for the last time it was changed?"
-			// and *not* "has the file changed since the time right now?". 
+			// and *not* "has the file changed since the time right now?".
 
 			// Arrange
 			BrowserCacheAttribute attribute = new BrowserCacheAttribute();
@@ -178,10 +183,11 @@ namespace Roadkill.Tests.Unit.Mvc.Attributes
 			attribute.OnResultExecuted(filterContext);
 
 			// Assert
-			HttpStatusCodeResult result = filterContext.Result as HttpStatusCodeResult;
+			StatusCodeResult result = filterContext.Result as StatusCodeResult;
 			Assert.That(filterContext.HttpContext.Response.StatusCode, Is.EqualTo(304));
 			Assert.That(result.StatusCode, Is.EqualTo(304));
-			Assert.That(result.StatusDescription, Is.EqualTo("Not Modified"));
+			// StatusCodeResult in ASP.NET Core doesn't have a StatusDescription property
+			// Assert.That(result.StatusDescription, Is.EqualTo("Not Modified"));
 		}
 
 		private WikiController CreateWikiController(BrowserCacheAttribute attribute)
@@ -220,7 +226,7 @@ namespace Roadkill.Tests.Unit.Mvc.Attributes
 			// HTTP Context
 			ControllerContext controllerContext = new Mock<ControllerContext>().Object;
 			MvcMockContainer container = new MvcMockContainer();
-			HttpContextBase context = MvcMockHelpers.FakeHttpContext(container);
+			HttpContext context = MvcMockHelpers.FakeHttpContext(container);
 			controllerContext.HttpContext = context;
 
 			// ResultExecutedContext

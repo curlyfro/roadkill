@@ -1,11 +1,14 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Web;
 using NUnit.Framework;
 using Roadkill.Core.Configuration;
 using Roadkill.Core.Database;
 using Roadkill.Tests.Unit.StubsAndMocks.Mvc;
+using NUnit.Framework.Legacy;
+
+using Microsoft.AspNetCore.Http;
+
 
 namespace Roadkill.Tests.Integration.Configuration
 {
@@ -50,10 +53,10 @@ namespace Roadkill.Tests.Integration.Configuration
 			string attachmentsFolder = @"~/myfolder";
 
 			MvcMockContainer container = new MvcMockContainer();
-			HttpContextBase httpContext = MvcMockHelpers.FakeHttpContext(container);
+			var httpContext = MvcMockHelpers.FakeHttpContext(container);
 			container.ServerUtility.Setup(x => x.MapPath(attachmentsFolder)).Returns(@"c:\inetpub\myfolder");
 
-			ApplicationSettings appSettings = new ApplicationSettings(httpContext);
+			ApplicationSettings appSettings = new ApplicationSettings();
 			appSettings.AttachmentsFolder = attachmentsFolder;
 
 			// Act
@@ -68,15 +71,15 @@ namespace Roadkill.Tests.Integration.Configuration
 		{
 			// Arrange
 			MvcMockContainer container = new MvcMockContainer();
-			HttpContextBase httpContext = MvcMockHelpers.FakeHttpContext(container);
+			var httpContext = MvcMockHelpers.FakeHttpContext(container);
 			container.Request.Setup(x => x.ApplicationPath).Returns("/wiki");
 
-			ApplicationSettings appSettings = new ApplicationSettings(httpContext);
+			ApplicationSettings appSettings = new ApplicationSettings();
 			appSettings.AttachmentsRoutePath = "Folder1/Folder2";
 
 			// Act
 			string actualUrlPath = appSettings.AttachmentsUrlPath;
-			
+
 			// Assert
 			Assert.That(actualUrlPath, Is.EqualTo(@"/wiki/Folder1/Folder2"));
 		}

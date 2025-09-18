@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using NUnit.Framework;
 using Roadkill.Core.Configuration;
@@ -6,6 +6,8 @@ using Roadkill.Core.Database;
 using Roadkill.Core.Domain.Export;
 using Roadkill.Core.Services;
 using Roadkill.Tests.Unit.StubsAndMocks;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Export
 {

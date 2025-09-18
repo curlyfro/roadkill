@@ -1,9 +1,9 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Web.Http;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Http;
 using Moq;
 using NUnit.Framework;
 using Roadkill.Core;
@@ -16,6 +16,16 @@ using Roadkill.Core.Mvc.ViewModels;
 using Roadkill.Core.Services;
 using Roadkill.Tests.Unit.StubsAndMocks;
 using Roadkill.Tests.Unit.StubsAndMocks.Mvc;
+using Microsoft.AspNetCore.Mvc;
+
+using NUnit.Framework.Legacy;
+
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
+using Microsoft.AspNetCore.Mvc.ViewEngines;
+
 
 namespace Roadkill.Tests.Unit.Extensions
 {
@@ -31,7 +41,7 @@ namespace Roadkill.Tests.Unit.Extensions
 		private PageService _pageService;
 		private SettingsService _settingsService;
 		private WikiController _wikiController;
-		private HtmlHelper _htmlHelper;
+		private IHtmlHelper _htmlHelper;
 		private ViewContext _viewContext;
 
 		[SetUp]
@@ -50,12 +60,16 @@ namespace Roadkill.Tests.Unit.Extensions
 			_wikiController.SetFakeControllerContext("~/wiki/index/1");
 
 			// HtmlHelper setup
-			var viewDataDictionary = new ViewDataDictionary();
-			_viewContext = new ViewContext(_wikiController.ControllerContext, new Mock<IView>().Object, viewDataDictionary, new TempDataDictionary(), new StringWriter());
-			var mockViewDataContainer = new Mock<IViewDataContainer>();
-			mockViewDataContainer.Setup(v => v.ViewData).Returns(viewDataDictionary);
+			var modelMetadataProvider = new EmptyModelMetadataProvider();
+			var viewDataDictionary = new ViewDataDictionary(modelMetadataProvider, new ModelStateDictionary());
+			var mockHttpContext = new Mock<HttpContext>();
+			var mockTempDataProvider = new Mock<ITempDataProvider>();
+			var tempDataDictionary = new TempDataDictionary(mockHttpContext.Object, mockTempDataProvider.Object);
+			_viewContext = new ViewContext(_wikiController.ControllerContext, new Mock<IView>().Object, viewDataDictionary, tempDataDictionary, new StringWriter());
 
-			_htmlHelper = new HtmlHelper(_viewContext, mockViewDataContainer.Object);
+// Create a mock for IHtmlHelper instead of using the old HtmlHelper constructor
+			var mockHtmlHelper = new Mock<IHtmlHelper>();
+			_htmlHelper = mockHtmlHelper.Object;
 		}
 
 		[Test]

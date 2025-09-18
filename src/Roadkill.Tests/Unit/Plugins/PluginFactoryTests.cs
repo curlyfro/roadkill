@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -8,6 +8,8 @@ using Roadkill.Core.Plugins;
 using Roadkill.Tests.Unit.StubsAndMocks;
 using StructureMap;
 using PluginSettings = Roadkill.Core.Plugins.Settings;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Plugins
 {

@@ -1,9 +1,11 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using Roadkill.Core.Configuration;
 using Roadkill.Core.Database;
 using Roadkill.Core.Mvc.ViewModels;
 using Roadkill.Core.Security;
+using Microsoft.AspNetCore.Http;
+
 
 namespace Roadkill.Tests.Unit.StubsAndMocks
 {
@@ -131,7 +133,7 @@ namespace Roadkill.Tests.Unit.StubsAndMocks
 			throw new NotImplementedException();
 		}
 
-		public override string GetLoggedInUserName(System.Web.HttpContextBase context)
+		public override string GetLoggedInUserName(System.Web.HttpContext context)
 		{
 			throw new NotImplementedException();
 		}

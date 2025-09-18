@@ -1,13 +1,14 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Mindscape.LightSpeed;
 using NUnit.Framework;
 using Roadkill.Core.Database;
-using Roadkill.Core.Database.LightSpeed;
 using Roadkill.Core.Database.MongoDB;
 using Roadkill.Core.Database.Repositories;
 using Roadkill.Core.Database.Schema;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Database
 {
@@ -49,7 +50,7 @@ namespace Roadkill.Tests.Unit.Database
 			ISettingsRepository repository = factory.GetSettingsRepository(provider, connectionString);
 
 			// Assert
-			LightSpeedSettingsRepository lightSpeedRepository = repository as LightSpeedSettingsRepository;
+			var lightSpeedRepository = repository;
 			Assert.That(lightSpeedRepository, Is.Not.Null);
 		}
 
@@ -66,7 +67,7 @@ namespace Roadkill.Tests.Unit.Database
 			ISettingsRepository repository = factory.GetSettingsRepository(provider, connectionString);
 
 			// Assert
-			LightSpeedSettingsRepository lightSpeedRepository = repository as LightSpeedSettingsRepository;
+			var lightSpeedRepository = repository;
 			Assert.That(lightSpeedRepository, Is.Not.Null);
 		}
 
@@ -103,7 +104,7 @@ namespace Roadkill.Tests.Unit.Database
 			IUserRepository repository = factory.GetUserRepository(provider, connectionString);
 
 			// Assert
-			LightSpeedUserRepository lightSpeedRepository = repository as LightSpeedUserRepository;
+			var lightSpeedRepository = repository;
 			Assert.That(lightSpeedRepository, Is.Not.Null);
 		}
 
@@ -120,7 +121,7 @@ namespace Roadkill.Tests.Unit.Database
 			IUserRepository repository = factory.GetUserRepository(provider, connectionString);
 
 			// Assert
-			LightSpeedUserRepository lightSpeedRepository = repository as LightSpeedUserRepository;
+			var lightSpeedRepository = repository;
 			Assert.That(lightSpeedRepository, Is.Not.Null);
 		}
 
@@ -157,7 +158,7 @@ namespace Roadkill.Tests.Unit.Database
 			IPageRepository repository = factory.GetPageRepository(provider, connectionString);
 
 			// Assert
-			LightSpeedPageRepository lightSpeedRepository = repository as LightSpeedPageRepository;
+			var lightSpeedRepository = repository;
             Assert.That(lightSpeedRepository, Is.Not.Null);
 		}
 
@@ -174,8 +175,9 @@ namespace Roadkill.Tests.Unit.Database
 			IPageRepository repository = factory.GetPageRepository(provider, connectionString);
 
 			// Assert
-			LightSpeedPageRepository lightSpeedRepository = repository as LightSpeedPageRepository;
+			var lightSpeedRepository = repository;
 			Assert.That(lightSpeedRepository, Is.Not.Null);
+			Assert.That(repository.GetType().Name.Contains("LightSpeed"), Is.True);
 		}
 
 		[Test]

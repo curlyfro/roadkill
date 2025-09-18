@@ -1,7 +1,9 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using Roadkill.Core;
 using Roadkill.Core.Configuration;
 using Roadkill.Core.Database;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Integration.Repository
 {
@@ -40,7 +42,7 @@ namespace Roadkill.Tests.Integration.Repository
 			repository.AddAdminUser(email, username, password);
 
 			// Assert
-			Assert.True(HasAdminUser());
+			ClassicAssert.True(HasAdminUser());
 		}
 
 		[Test]
@@ -53,13 +55,13 @@ namespace Roadkill.Tests.Integration.Repository
 			repository.CreateSchema();
 
 			// Assert
-			Assert.True(HasEmptyTables());
+			ClassicAssert.True(HasEmptyTables());
 		}
 
 		[Test]
 		public void AddAdminUser_And_CreateSchema_should_throw_databaseexception_with_invalid_connection_string()
 		{
-			// Arrange 
+			// Arrange
 			var repository = GetRepository(InvalidConnectionString);
 
 			// Act Assert
@@ -70,7 +72,7 @@ namespace Roadkill.Tests.Integration.Repository
 		[Test]
 		public void savesitesettings_and_getsitesettings()
 		{
-			// Arrange 
+			// Arrange
 			var repository = GetRepository(ConnectionString);
 			SiteSettings expectedSettings = new SiteSettings()
 			{

@@ -1,8 +1,10 @@
-﻿using System;
+using System;
 using Mindscape.LightSpeed;
 using NUnit.Framework;
-using Roadkill.Core.Database.LightSpeed;
+using Roadkill.Core.Database;
 using Roadkill.Core.Database.Repositories;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Integration.Repository.LightSpeed
 {

@@ -1,9 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.Caching;
-using System.Web.Mvc;
 using Moq;
 using NUnit.Framework;
 using Roadkill.Core;
@@ -16,6 +15,11 @@ using Roadkill.Core.Mvc.Controllers;
 using Roadkill.Core.Mvc.ViewModels;
 using Roadkill.Core.Services;
 using Roadkill.Tests.Unit.StubsAndMocks;
+using Microsoft.AspNetCore.Mvc;
+using System.Web.Mvc;
+
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Mvc.Controllers.Admin
 {
@@ -47,7 +51,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers.Admin
 		[SetUp]
 		public void Setup()
 		{
-			_container = new MocksAndStubsContainer();	
+			_container = new MocksAndStubsContainer();
 
 			_applicationSettings = _container.ApplicationSettings;
 			_context = _container.UserContext;
@@ -69,20 +73,20 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers.Admin
 			_pluginFactory = _container.PluginFactory;
 			_searchService = _container.SearchService;
 
-			// There's no point mocking WikiExporter (and turning it into an interface) as 
+			// There's no point mocking WikiExporter (and turning it into an interface) as
 			// a lot of usefulness of these tests would be lost when creating fake Streams and zip files.
 			_wikiExporter = new WikiExporter(_applicationSettings, _pageService, _settingsRepository, _pageRepository, _userRepository, _pluginFactory);
 			_wikiExporter.ExportFolder = AppDomain.CurrentDomain.BaseDirectory;
 
 			_toolsController = new ToolsController(_applicationSettings, _userService, _settingsService, _pageService,
-													_searchService, _context, _listCache, _pageCache, _wikiImporter, 
+													_searchService, _context, _listCache, _pageCache, _wikiImporter,
 													_pluginFactory, _wikiExporter);
 		}
 
 		[Test]
 		public void clearpages_should_set_tempdata_message_and_clear_cache_and_clear_all_pages()
 		{
-			// Arrange		
+			// Arrange
 			_pageRepository.AddNewPage(new Page() { Id = 1 }, "text", "admin", DateTime.UtcNow);
 			_pageRepository.AddNewPage(new Page() { Id = 2 }, "text", "admin", DateTime.UtcNow);
 
@@ -96,7 +100,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers.Admin
 			// Assert
 			Assert.That(result, Is.Not.Null, "RedirectToRouteResult");
 			Assert.That(result.RouteValues["action"], Is.EqualTo("Index"));
-			
+
 			Assert.That(_toolsController.TempData["SuccessMessage"], Is.EqualTo(SiteStrings.SiteSettings_Tools_ClearDatabase_Message));
 			Assert.That(_cache.Count(), Is.EqualTo(1));
 			Assert.That(_pageRepository.AllPages().Count(), Is.EqualTo(0));
@@ -133,9 +137,9 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers.Admin
 
 			// Assert
 			Assert.That(result, Is.Not.Null, "FileStreamResult");
-			Assert.That(result.FileName, Is.StringStarting(fullPath));
-			Assert.That(result.FileDownloadName, Is.StringStarting("export-"));
-			Assert.That(result.FileDownloadName, Is.StringEnding(".zip"));
+			Assert.That(result.FileName, Does.StartWith(fullPath));
+			Assert.That(result.FileDownloadName, Does.StartWith("export-"));
+			Assert.That(result.FileDownloadName, Does.EndWith(".zip"));
 			Assert.That(result.ContentType, Is.EqualTo("application/zip"));
 		}
 
@@ -167,11 +171,11 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers.Admin
 
 			// Assert
 			Assert.That(result, Is.Not.Null, "FileStreamResult");
-			Assert.That(result.FileName, Is.StringStarting(fullPath));
-			Assert.That(result.FileDownloadName, Is.StringStarting("attachments-"));
-			Assert.That(result.FileDownloadName, Is.StringEnding(".zip"));
+			Assert.That(result.FileName, Does.StartWith(fullPath));
+			Assert.That(result.FileDownloadName, Does.StartWith("attachments-"));
+			Assert.That(result.FileDownloadName, Does.EndWith(".zip"));
 			Assert.That(result.ContentType, Is.EqualTo("application/zip"));
-			
+
 		}
 
 		[Test]
@@ -232,8 +236,8 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers.Admin
 			Assert.That(result.RouteValues["action"], Is.EqualTo("Index"));
 			Assert.That(_toolsController.TempData["SuccessMessage"], Is.EqualTo(SiteStrings.SiteSettings_Tools_RenameTag_Message));
 
-			Assert.That(_pageRepository.GetPageById(1).Tags, Is.StringContaining("new"));
-			Assert.That(_pageRepository.GetPageById(2).Tags, Is.StringContaining("new"));
+			ClassicAssert.That(_pageRepository.GetPageById(1).Tags, Contains.Substring("new"));
+			ClassicAssert.That(_pageRepository.GetPageById(2).Tags, Contains.Substring("new"));
 		}
 
 		[Test]
@@ -246,8 +250,8 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers.Admin
 
 			// Assert
 			Assert.That(result, Is.Not.Null, "ContentResult");
-			Assert.That(result.Content, Is.StringContaining("{")); // a very basic JSON-format string test
-			Assert.That(result.Content, Is.StringContaining("}"));
+			ClassicAssert.That(result.Content, Does.Contain("{")); // a very basic JSON-format string test
+			ClassicAssert.That(result.Content, Does.Contain("}"));
 		}
 
 		[Test]

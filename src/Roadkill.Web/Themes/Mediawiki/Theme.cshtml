@@ -1,4 +1,5 @@
-@inherits RoadkillLayoutPage
+@using Microsoft.AspNetCore.Mvc.Razor
+@inherits RazorPage<dynamic>
 <!DOCTYPE html>
 <html>
 <head>
@@ -19,7 +20,7 @@
 			<button id="searchbutton">
 				<img src="@Url.ThemeContent("search.png", SiteSettings)" alt="Search" />
 			</button>
-		</div>	
+		</div>
 	</div>
 }
 

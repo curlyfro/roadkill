@@ -1,9 +1,11 @@
-﻿using System;
+using System;
 using System.IO;
 using NUnit;
 using NUnit.Framework;
 using Roadkill.Core;
 using Roadkill.Core.Configuration;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Text
 {
@@ -11,7 +13,7 @@ namespace Roadkill.Tests.Unit.Text
 	[Category("Unit")]
 	public class CustomTokenParserTests
 	{
-		[TestFixtureSetUp]
+		[OneTimeSetUp]
 		public void TestFixtureSetUp()
 		{
 			CustomTokenParser.CacheTokensFile = false;

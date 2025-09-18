@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -7,6 +7,8 @@ using Roadkill.Core.Configuration;
 using Roadkill.Core.Database;
 using Roadkill.Core.Mvc.ViewModels;
 using Roadkill.Core.Security;
+using Microsoft.AspNetCore.Http;
+
 
 namespace Roadkill.Plugins
 {
@@ -137,7 +139,7 @@ namespace Roadkill.Plugins
 			throw new NotImplementedException();
 		}
 
-		public override string GetLoggedInUserName(System.Web.HttpContextBase context)
+		public override string GetLoggedInUserName(System.Web.HttpContext context)
 		{
 			throw new NotImplementedException();
 		}

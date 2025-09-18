@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Configuration;
 using System.Net;
 using RestSharp;
@@ -19,8 +19,11 @@ namespace Roadkill.Tests.Acceptance.Headless.RestApi
 
 			BaseUrl = url;
 
-			Client = new RestClient(BaseUrl);
-			Client.CookieContainer = new CookieContainer();
+			var options = new RestClientOptions(BaseUrl)
+			{
+				CookieContainer = new CookieContainer()
+			};
+			Client = new RestClient(options);
 
 			ApiKey = TestConstants.REST_API_KEY;
 		}
@@ -33,7 +36,8 @@ namespace Roadkill.Tests.Acceptance.Headless.RestApi
 		public WebApiResponse Get(string url, Dictionary<string, string> queryString = null)
 		{
 			url = GetFullPath(url);
-			RestRequest request = new RestRequest(url, Method.GET);
+			RestRequest request = new RestRequest(url);
+			request.Method = Method.Get;
 			AddApiKey(request);
 
 			request.RequestFormat = DataFormat.Json;
@@ -42,30 +46,24 @@ namespace Roadkill.Tests.Acceptance.Headless.RestApi
 			{
 				foreach (string key in queryString.Keys)
 				{
-					Parameter parameter = new Parameter()
-					{
-						Name = key,
-						Value = queryString[key],
-						Type = ParameterType.QueryString
-					};
-
-					request.Parameters.Add(parameter);
+					request.AddQueryParameter(key, queryString[key]);
 				}
 			}
 
-			IRestResponse response = Client.ExecuteAsGet(request, "GET");
+			var response = Client.Execute(request);
 			return new WebApiResponse()
 			{
-				Url = Client.BuildUri(request).ToString(), 
-				Content = response.Content, 
-				HttpStatusCode = response.StatusCode 
+				Url = Client.BuildUri(request).ToString(),
+				Content = response.Content,
+				HttpStatusCode = response.StatusCode
 			};
 		}
 
 		public WebApiResponse<TResult> Get<TResult>(string url, Dictionary<string, string> queryString = null) where TResult : new()
 		{
 			url = GetFullPath(url);
-			RestRequest request = new RestRequest(url, Method.GET);
+			RestRequest request = new RestRequest(url);
+			request.Method = Method.Get;
 			AddApiKey(request);
 
 			request.RequestFormat = DataFormat.Json;
@@ -74,61 +72,55 @@ namespace Roadkill.Tests.Acceptance.Headless.RestApi
 			{
 				foreach (string key in queryString.Keys)
 				{
-					Parameter parameter = new Parameter()
-					{
-						Name = key,
-						Value = queryString[key],
-						Type = ParameterType.QueryString
-					};
-
-					request.Parameters.Add(parameter);
+					request.AddQueryParameter(key, queryString[key]);
 				}
 			}
 
-			IRestResponse<TResult> response = Client.ExecuteAsGet<TResult>(request, "GET");
+			var response = Client.Execute<TResult>(request);
 			return new WebApiResponse<TResult>()
 			{
 				Result = response.Data,
 				Url = Client.BuildUri(request).ToString(),
 				Content = response.Content,
-				HttpStatusCode =
-				response.StatusCode
+				HttpStatusCode = response.StatusCode
 			};
 		}
 
 		public WebApiResponse Post<T>(string url, T jsonBody) where T : new()
 		{
 			url = GetFullPath(url);
-			RestRequest request = new RestRequest(url, Method.POST);
+			RestRequest request = new RestRequest(url);
+			request.Method = Method.Post;
 			AddApiKey(request);
 
 			request.RequestFormat = DataFormat.Json;
 			request.AddBody(jsonBody);
-			IRestResponse response = Client.ExecuteAsPost<T>(request, "POST");
+			var response = Client.Execute(request);
 
 			return new WebApiResponse()
 			{
-				Url = Client.BuildUri(request).ToString(), 
-				Content = response.Content, 
-				HttpStatusCode = response.StatusCode 
+				Url = Client.BuildUri(request).ToString(),
+				Content = response.Content,
+				HttpStatusCode = response.StatusCode
 			};
 		}
 
 		public WebApiResponse Put<T>(string url, T jsonBody) where T : new()
 		{
 			url = GetFullPath(url);
-			RestRequest request = new RestRequest(url, Method.POST);
+			RestRequest request = new RestRequest(url);
+			request.Method = Method.Post;
 			AddApiKey(request);
 
 			request.RequestFormat = DataFormat.Json;
 			request.AddBody(jsonBody);
-			IRestResponse response = Client.ExecuteAsPost<T>(request, "PUT");
+			var response = Client.Execute(request);
 
 			return new WebApiResponse()
 			{
-				Url = Client.BuildUri(request).ToString(), 
-				Content = response.Content, 
-				HttpStatusCode = response.StatusCode 
+				Url = Client.BuildUri(request).ToString(),
+				Content = response.Content,
+				HttpStatusCode = response.StatusCode
 			};
 		}
 

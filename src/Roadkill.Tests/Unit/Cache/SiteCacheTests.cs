@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.Caching;
@@ -6,6 +6,8 @@ using NUnit.Framework;
 using Roadkill.Core.Cache;
 using Roadkill.Tests.Unit.StubsAndMocks;
 using PluginSettings = Roadkill.Core.Plugins.Settings;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Cache
 {

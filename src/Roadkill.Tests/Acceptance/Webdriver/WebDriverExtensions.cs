@@ -1,9 +1,11 @@
-﻿using System;
+using System;
 using System.Drawing.Imaging;
 using System.IO;
 using NUnit.Framework;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Acceptance.Webdriver
 {
@@ -344,7 +346,7 @@ namespace Roadkill.Tests.Acceptance.Webdriver
 						string filename = string.Format("webdriverwait-failure{0}.png", DateTime.Now.Ticks);
 						string fullPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, filename);
 						Screenshot screenshot = screenshotDriver.GetScreenshot();
-						screenshot.SaveAsFile(fullPath, ImageFormat.Png);
+						screenshot.SaveAsFile(fullPath);
 
 						Console.WriteLine("Took screenshot: {0} ", fullPath);
 					}
@@ -354,7 +356,7 @@ namespace Roadkill.Tests.Acceptance.Webdriver
 			}
 			catch (WebDriverException e)
 			{
-				Assert.Fail("Unable to find element '{0}' on '{1}' - {2}", by.ToString(), driver.Url, e.Message);
+				ClassicAssert.Fail(string.Format("Unable to find element '{0}' on '{1}' - {2}", by.ToString(), driver.Url, e.Message));
 				return null;
 			}
 		}
@@ -370,7 +372,7 @@ namespace Roadkill.Tests.Acceptance.Webdriver
 			}
 			catch (WebDriverException e)
 			{
-				Assert.Fail("Unable to find element '{0}' on '{1}' - {2}", by.ToString(), driver.Url, e.Message);
+				ClassicAssert.Fail(string.Format("Unable to find element '{0}' on '{1}' - {2}", by.ToString(), driver.Url, e.Message));
 				return false;
 			}
 		}

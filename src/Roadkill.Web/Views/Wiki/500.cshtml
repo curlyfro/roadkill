@@ -16,7 +16,7 @@
 
 	<p>An error occurred on the server, and has been logged.</p>
 
-@if (RoadkillContext.IsAdmin)
+@if (User.IsInRole("Admin"))
 {
 	<p>Check the log files for the full error details</p>
 }

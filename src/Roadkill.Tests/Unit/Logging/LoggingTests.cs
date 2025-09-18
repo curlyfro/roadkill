@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using NLog;
 using NLog.Config;
 using NLog.Targets;
@@ -6,6 +6,8 @@ using NUnit.Framework;
 using Roadkill.Core;
 using Roadkill.Core.Configuration;
 using Roadkill.Core.Logging;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Logging
 {

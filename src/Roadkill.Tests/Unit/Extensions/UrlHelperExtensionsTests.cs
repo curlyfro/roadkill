@@ -1,4 +1,3 @@
-﻿using System.Web.Mvc;
 using NUnit.Framework;
 using Roadkill.Core;
 using Roadkill.Core.Configuration;
@@ -7,6 +6,11 @@ using Roadkill.Core.Mvc.Controllers;
 using Roadkill.Core.Services;
 using Roadkill.Tests.Unit.StubsAndMocks;
 using Roadkill.Tests.Unit.StubsAndMocks.Mvc;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Routing;
+
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Extensions
 {
@@ -26,7 +30,7 @@ namespace Roadkill.Tests.Unit.Extensions
 		private SiteSettings _siteSettings;
 		private PluginFactoryMock _pluginFactory;
 		private WikiController _wikiController;
-		private UrlHelper _urlHelper;
+		private IUrlHelper _urlHelper;
 
 		[SetUp]
 		public void Setup()

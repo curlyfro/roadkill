@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Security.Principal;
 using NUnit.Framework;
 using Roadkill.Core;
@@ -7,6 +7,8 @@ using Roadkill.Core.Database;
 using Roadkill.Core.Security;
 using Roadkill.Core.Services;
 using Roadkill.Tests.Unit.StubsAndMocks;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Security
 {
@@ -36,19 +38,17 @@ namespace Roadkill.Tests.Unit.Security
 		}
 
 		[Test]
-		[ExpectedException(typeof(ArgumentNullException))]
 		public void Should_Throw_Argument_Null_Exception_For_Null_ApplicationSettings()
 		{
 			// Arrange + Act + Assert
-			AuthorizationProvider provider = new AuthorizationProvider(null, _userService);
+			Assert.Throws<ArgumentNullException>(() => new AuthorizationProvider(null, _userService));
 		}
 
 		[Test]
-		[ExpectedException(typeof(ArgumentNullException))]
 		public void Should_Throw_Argument_Null_Exception_For_Null_UserService()
 		{
 			// Arrange + Act + Assert
-			AuthorizationProvider provider = new AuthorizationProvider(_applicationSettings, null);
+			Assert.Throws<ArgumentNullException>(() => new AuthorizationProvider(_applicationSettings, null));
 		}
 
 		//
@@ -156,10 +156,10 @@ namespace Roadkill.Tests.Unit.Security
 			// Assert
 			Assert.That(isAuthenticated, Is.False);
 		}
-		
+
 		//
 		// Editors
-		// 
+		//
 
 		[Test]
 		public void iseditor_should_return_true_for_editor_user()

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using NUnit.Framework;
 using Roadkill.Core.Cache;
@@ -6,6 +6,8 @@ using Roadkill.Core.Configuration;
 using Roadkill.Core.Converters;
 using Roadkill.Core.Database;
 using Roadkill.Tests.Unit.StubsAndMocks;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Text
 {
@@ -46,20 +48,24 @@ namespace Roadkill.Tests.Unit.Text
 
 			// Assert
 			_markupConverter = new MarkupConverter(_applicationSettings, _settingsRepository, _pageRepository, _pluginFactory);
-			Assert.NotNull(_markupConverter.Parser);
+			ClassicAssert.NotNull(_markupConverter.Parser);
 
 			_settingsRepository.SiteSettings.MarkupType = "Markdown";
 			_markupConverter = new MarkupConverter(_applicationSettings, _settingsRepository, _pageRepository, _pluginFactory);
-			Assert.NotNull(_markupConverter.Parser);
+			ClassicAssert.NotNull(_markupConverter.Parser);
 		}
 
 		[Test]
-		[ExpectedException(typeof(NotImplementedException))]
 		public void Parser_Should_Throw_Exception_For_MediaWiki()
 		{
-			// Arrange, act + assert
+			// Arrange
 			_settingsRepository.SiteSettings.MarkupType = "MediaWiki";
-			_markupConverter = new MarkupConverter(_applicationSettings, _settingsRepository, _pageRepository, _pluginFactory);
+
+			// Act + assert
+			Assert.Throws<NotImplementedException>(() =>
+			{
+				_markupConverter = new MarkupConverter(_applicationSettings, _settingsRepository, _pageRepository, _pluginFactory);
+			});
 		}
 
 		[Test]
@@ -82,7 +88,7 @@ namespace Roadkill.Tests.Unit.Text
 			_markupConverter.ToHtml("![Image title](/DSC001.jpg)");
 
 			// Assert
-			Assert.True(wasCalled, "ImageParsed.ImageEventArgs.Src did not match.");
+			ClassicAssert.True(wasCalled, "ImageParsed.ImageEventArgs.Src did not match.");
 		}
 
 		[Test]
@@ -109,7 +115,7 @@ namespace Roadkill.Tests.Unit.Text
 			_markupConverter.ToHtml("![Image title](" + imageUrl + ")");
 
 			// Assert
-			Assert.True(wasCalled);
+			ClassicAssert.True(wasCalled);
 		}
 
 		[Test]
@@ -442,7 +448,7 @@ namespace Roadkill.Tests.Unit.Text
 		public void warningbox_token_with_nowiki_adds_pre_and_renders_token_html()
 		{
 			// Arrange..make sure expectedHtml uses \n and not \r\n
-			string expectedHtml = @"<p><div class=""alert alert-warning"">ENTER YOUR CONTENT HERE 
+			string expectedHtml = @"<p><div class=""alert alert-warning"">ENTER YOUR CONTENT HERE
 <pre>here is my C#code
 </pre>
 </p>
@@ -453,10 +459,10 @@ namespace Roadkill.Tests.Unit.Text
 
 			// Act
 			;
-			string actualHtml = _markupConverter.ToHtml(@"@@warningbox:ENTER YOUR CONTENT HERE 
+			string actualHtml = _markupConverter.ToHtml(@"@@warningbox:ENTER YOUR CONTENT HERE
 
         here is my C#code
- 
+
 
 @@");
 			Console.WriteLine(actualHtml);
@@ -560,7 +566,7 @@ namespace Roadkill.Tests.Unit.Text
 		}
 
 		// TODO:
-		// ContainsPageLink - 
+		// ContainsPageLink -
 		// ReplacePageLinks - Refactor into seperate class
 
 		// TOCParser

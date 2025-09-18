@@ -1,7 +1,9 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Roadkill.Core.Mvc.ViewModels;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Acceptance.Headless.RestApi
 {
@@ -20,7 +22,7 @@ namespace Roadkill.Tests.Acceptance.Headless.RestApi
 
 			// Assert
 			List<UserViewModel> results = response.Result;
-			Assert.That(results.Count(), Is.EqualTo(2), response);
+			ClassicAssert.AreEqual(2, results.Count(), response.ToString());
 		}
 
 		[Test]
@@ -28,7 +30,7 @@ namespace Roadkill.Tests.Acceptance.Headless.RestApi
 		{
 			// Arrange
 			var queryString = new Dictionary<string, string>()
-			{ 
+			{
 				{ "Id", ADMIN_ID.ToString() }
 			};
 
@@ -39,8 +41,8 @@ namespace Roadkill.Tests.Acceptance.Headless.RestApi
 
 			// Assert
 			UserViewModel userViewModel = response.Result;
-			Assert.That(userViewModel, Is.Not.Null, response);
-			Assert.That(userViewModel.Id, Is.EqualTo(ADMIN_ID), response);
+			ClassicAssert.IsNotNull(userViewModel, response.ToString());
+			ClassicAssert.AreEqual(ADMIN_ID, userViewModel.Id, response.ToString());
 		}
 	}
 }

@@ -1,7 +1,10 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using NUnit.Framework;
 using Roadkill.Plugins.Text.BuiltIn.ToC;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Plugins
 {
@@ -58,9 +61,16 @@ namespace Roadkill.Tests.Unit.Plugins
 			tocParser.InsertToc(html);
 
 			// Assert
-			Item root = tocParser.Tree.Root;
+// Access the Tree property using reflection since it's not accessible directly
+			PropertyInfo treeProperty = typeof(TocParser).GetProperty("Tree", BindingFlags.NonPublic | BindingFlags.Instance);
+			var tree = treeProperty.GetValue(tocParser);
+			PropertyInfo rootProperty = tree.GetType().GetProperty("Root");
+			Item root = (Item)rootProperty.GetValue(tree);
 			Assert.That(root, Is.Not.Null);
-			Assert.That(root.Level, Is.EqualTo(Tree.DEFAULT_LEVEL_ZERO_BASED));
+			// Access DEFAULT_LEVEL_ZERO_BASED via reflection
+			FieldInfo defaultLevelField = tree.GetType().GetField("DEFAULT_LEVEL_ZERO_BASED", BindingFlags.Public | BindingFlags.Static);
+			int defaultLevel = (int)defaultLevelField.GetValue(null);
+			Assert.That(root.Level, Is.EqualTo(defaultLevel));
 
 			List<Item> allH2s = root.Children.ToList();
 			Assert.That(allH2s.Count, Is.EqualTo(2));
@@ -74,15 +84,15 @@ namespace Roadkill.Tests.Unit.Plugins
 			// <h2>Second h2</h2>
 			Item secondH2 = allH2s[1];
 			Assert.That(secondH2.Children.Count(), Is.EqualTo(2));
-			
+
 			Item secondH3 = secondH2.GetChild(0);
 			Assert.That(secondH3.Children.Count(), Is.EqualTo(0));
-			
+
 			Item thirdH3 = secondH2.GetChild(1);
 			Assert.That(thirdH3.Children.Count(), Is.EqualTo(1));
 
 			Item firstH4 = thirdH3.GetChild(0);
-			Assert.That(firstH4.Children.Count(), Is.EqualTo(0));			
+			Assert.That(firstH4.Children.Count(), Is.EqualTo(0));
 		}
 
 		[Test]
@@ -96,7 +106,11 @@ namespace Roadkill.Tests.Unit.Plugins
 			tocParser.InsertToc(html);
 
 			// Assert
-			Item root = tocParser.Tree.Root;
+// Access the Tree property using reflection since it's not accessible directly
+			PropertyInfo treeProperty = typeof(TocParser).GetProperty("Tree", BindingFlags.NonPublic | BindingFlags.Instance);
+			var tree = treeProperty.GetValue(tocParser);
+			PropertyInfo rootProperty = tree.GetType().GetProperty("Root");
+			Item root = (Item)rootProperty.GetValue(tree);
 			List<Item> allH2s = root.Children.ToList();
 
 			Item firstH2 = allH2s[0];
@@ -138,13 +152,13 @@ namespace Roadkill.Tests.Unit.Plugins
 
 			// Assert
 			// (really basic asserts, as the alternative is to just copy the HTML)
-			Assert.That(actual, Is.Not.StringContaining("1&nbsp;First h1"));
-			Assert.That(actual, Is.StringContaining("1.&nbsp;First h2"));
-			Assert.That(actual, Is.StringContaining("2.&nbsp;Second h2"));
-			Assert.That(actual, Is.StringContaining("2.1&nbsp;h3 number #0"));
-			Assert.That(actual, Is.StringContaining("2.47&nbsp;h3 number #46"));
-			Assert.That(actual, Is.StringContaining("2.52&nbsp;Yet Another h3"));
-			Assert.That(actual, Is.StringContaining("2.52.1&nbsp;Lonely h4"));
+			Assert.That(actual, Does.Not.Contain("1&nbsp;First h1"));
+			Assert.That(actual, Does.Contain("1.&nbsp;First h2"));
+			Assert.That(actual, Does.Contain("2.&nbsp;Second h2"));
+			Assert.That(actual, Does.Contain("2.1&nbsp;h3 number #0"));
+			Assert.That(actual, Does.Contain("2.47&nbsp;h3 number #46"));
+			Assert.That(actual, Does.Contain("2.52&nbsp;Yet Another h3"));
+			Assert.That(actual, Does.Contain("2.52.1&nbsp;Lonely h4"));
 		}
 
 		[Test]
@@ -189,13 +203,13 @@ namespace Roadkill.Tests.Unit.Plugins
 			string actual = tocParser.InsertToc(html);
 
 			// Assert
-			Assert.That(actual, Is.StringContaining("(Missing level 2 header)"));
-			Assert.That(actual, Is.StringContaining("(Missing level 3 header)"));
-			Assert.That(actual, Is.StringContaining("(Missing level 4 header)"));
+			Assert.That(actual, Does.Contain("(Missing level 2 header)"));
+			Assert.That(actual, Does.Contain("(Missing level 3 header)"));
+			Assert.That(actual, Does.Contain("(Missing level 4 header)"));
 
 
-			Assert.That(actual, Is.StringContaining("1.3&nbsp;h3c"));
-			Assert.That(actual, Is.StringContaining("1.3.1&nbsp;h4d"));
+			Assert.That(actual, Does.Contain("1.3&nbsp;h3c"));
+			Assert.That(actual, Does.Contain("1.3.1&nbsp;h4d"));
 		}
 	}
 }

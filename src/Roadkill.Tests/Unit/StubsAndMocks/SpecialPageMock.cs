@@ -1,11 +1,13 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using System.Web.Mvc;
 using Roadkill.Core.Mvc.Controllers;
 using Roadkill.Core.Plugins;
+using Microsoft.AspNetCore.Mvc;
+using System.Web.Mvc;
+
 
 namespace Roadkill.Tests.Unit.StubsAndMocks
 {
@@ -16,9 +18,9 @@ namespace Roadkill.Tests.Unit.StubsAndMocks
 			get { return "kay"; }
 		}
 
-		public override ActionResult GetResult(SpecialPagesController controller)
+		public override System.Web.Mvc.ActionResult GetResult(SpecialPagesController controller)
 		{
-			return new ContentResult() { Content = "Some content" };
+			return new System.Web.Mvc.ContentResult() { Content = "Some content" };
 		}
 	}
 }

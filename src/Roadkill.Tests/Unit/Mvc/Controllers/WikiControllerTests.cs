@@ -1,6 +1,5 @@
-﻿using System;
+using System;
 using System.Web;
-using System.Web.Mvc;
 using MvcContrib.TestHelper;
 using NUnit.Framework;
 using Roadkill.Core;
@@ -11,6 +10,10 @@ using Roadkill.Core.Mvc.ViewModels;
 using Roadkill.Core.Services;
 using Roadkill.Tests.Unit.StubsAndMocks;
 using Roadkill.Tests.Unit.StubsAndMocks.Mvc;
+using Microsoft.AspNetCore.Mvc;
+
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Mvc.Controllers
 {
@@ -37,7 +40,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			_container = new MocksAndStubsContainer();
 
 			_applicationSettings = _container.ApplicationSettings;
-			_context = _container.UserContext;	
+			_context = _container.UserContext;
 			_pageRepository = _container.PageRepository;
 			_pluginFactory = _container.PluginFactory;
 			_settingsService = _container.SettingsService;
@@ -75,7 +78,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			Assert.That(result, Is.TypeOf<ViewResult>(), "ViewResult");
 
 			PageViewModel model = result.ModelFromActionResult<PageViewModel>();
-			Assert.NotNull(model, "Null model");
+			ClassicAssert.NotNull(model, "Null model");
 			Assert.That(model.Title, Is.EqualTo(page1.Title));
 			Assert.That(model.Content, Is.EqualTo(page1Content.Text));
 		}

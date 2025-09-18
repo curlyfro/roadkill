@@ -1,8 +1,10 @@
-﻿using System;
+using System;
 using System.Web;
 using Moq;
 using NUnit.Framework;
 using Roadkill.Core.Attachments;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Mvc.Setup
 {

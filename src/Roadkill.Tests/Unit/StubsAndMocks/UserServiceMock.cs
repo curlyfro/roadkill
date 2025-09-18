@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Roadkill.Core;
@@ -6,6 +6,8 @@ using Roadkill.Core.Configuration;
 using Roadkill.Core.Database;
 using Roadkill.Core.Mvc.ViewModels;
 using Roadkill.Core.Security;
+using Microsoft.AspNetCore.Http;
+
 
 namespace Roadkill.Tests.Unit.StubsAndMocks
 {
@@ -230,7 +232,7 @@ namespace Roadkill.Tests.Unit.StubsAndMocks
 			return Users.Any(x => x.Username == username);
 		}
 
-		public override string GetLoggedInUserName(System.Web.HttpContextBase context)
+		public string GetLoggedInUserName(HttpContext context)
 		{
 			return LoggedInUserId;
 		}

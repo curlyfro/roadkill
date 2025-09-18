@@ -1,6 +1,8 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using Roadkill.Core.Database;
 using Roadkill.Core.Database.MongoDB;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Integration.Repository.MongoDb
 {

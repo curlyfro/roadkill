@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -12,6 +12,8 @@ using Roadkill.Core.Database;
 using Roadkill.Core.Email;
 using Roadkill.Core.Mvc.ViewModels;
 using Roadkill.Tests.Unit.StubsAndMocks;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Email
 {
@@ -44,7 +46,7 @@ namespace Roadkill.Tests.Unit.Email
 			// Act +  Assert
 			Assert.That(emailTemplate.GetEmailClient(), Is.TypeOf<EmailClient>());
 		}
-		
+
 		[Test]
 		public void send_should_use_emailclient_to_send()
 		{
@@ -62,7 +64,6 @@ namespace Roadkill.Tests.Unit.Email
 		}
 
 		[Test]
-		[ExpectedException(typeof(EmailException))]
 		public void Send_Should_Throw_EmailException_When_Model_Is_Null()
 		{
 			// Arrange
@@ -70,11 +71,10 @@ namespace Roadkill.Tests.Unit.Email
 			UserViewModel userModel = null;
 
 			// Act + Assert
-			emailTemplate.Send(userModel);
+			Assert.Throws<EmailException>(() => emailTemplate.Send(userModel));
 		}
 
 		[Test]
-		[ExpectedException(typeof(EmailException))]
 		public void Send_Should_Throw_EmailException_When_Model_Email_And_NewEmail_Is_Empty()
 		{
 			// Arrange
@@ -84,11 +84,10 @@ namespace Roadkill.Tests.Unit.Email
 			userModel.NewEmail = "";
 
 			// Act + Assert
-			emailTemplate.Send(userModel);
+			Assert.Throws<EmailException>(() => emailTemplate.Send(userModel));
 		}
 
 		[Test]
-		[ExpectedException(typeof(EmailException))]
 		public void Send_Should_Throw_EmailException_When_PlainTextView_Is_Empty()
 		{
 			// Arrange
@@ -99,7 +98,7 @@ namespace Roadkill.Tests.Unit.Email
 			userModel.NewEmail = "someone@localhost";
 
 			// Act + Assert
-			emailTemplate.Send(userModel);
+			Assert.Throws<EmailException>(() => emailTemplate.Send(userModel));
 		}
 
 		[Test]
@@ -141,7 +140,7 @@ namespace Roadkill.Tests.Unit.Email
 			emailTemplate.Send(userModel);
 
 			// Assert
-			Assert.That(_emailClientMock.PickupDirectoryLocation, Is.StringStarting(AppDomain.CurrentDomain.BaseDirectory));
+			Assert.That(_emailClientMock.PickupDirectoryLocation, Does.StartWith(AppDomain.CurrentDomain.BaseDirectory));
 		}
 
 		[Test]

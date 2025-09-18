@@ -1,7 +1,9 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Roadkill.Core.Mvc.ViewModels;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Acceptance.Headless.RestApi
 {
@@ -16,7 +18,7 @@ namespace Roadkill.Tests.Acceptance.Headless.RestApi
 			AddPage("test", "this is page 1");
 			AddPage("page 2", "this is page 2");
 			var queryString = new Dictionary<string, string>()
-			{ 
+			{
 				{ "query", "test" }
 			};
 
@@ -28,7 +30,7 @@ namespace Roadkill.Tests.Acceptance.Headless.RestApi
 
 			// Assert
 			IEnumerable<PageViewModel> pages = response.Result;
-			Assert.That(pages.Count(), Is.EqualTo(1), response);
+			Assert.That(pages.Count(), Is.EqualTo(1), $"Expected 1 page but got {pages.Count()}. Response: {response}");
 		}
 	}
 }

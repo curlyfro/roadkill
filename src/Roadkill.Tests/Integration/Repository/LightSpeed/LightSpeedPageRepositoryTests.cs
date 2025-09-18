@@ -1,8 +1,9 @@
-﻿using System;
+using System;
 using Mindscape.LightSpeed;
 using NUnit.Framework;
 using Roadkill.Core.Database;
-using Roadkill.Core.Database.LightSpeed;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Integration.Repository.LightSpeed
 {
@@ -36,7 +37,8 @@ namespace Roadkill.Tests.Integration.Repository.LightSpeed
 
 		protected override IPageRepository GetRepository()
 		{
-			return new LightSpeedPageRepository(Context.CreateUnitOfWork());
+			// TODO: Implement LightSpeedPageRepository or reference the correct assembly
+			throw new NotImplementedException("LightSpeedPageRepository is not implemented or referenced");
 		}
 
 		protected override void Clearup()

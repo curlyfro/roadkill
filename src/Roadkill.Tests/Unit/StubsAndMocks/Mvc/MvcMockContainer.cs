@@ -1,5 +1,7 @@
-﻿using System.Web;
 using Moq;
+using Microsoft.AspNetCore.Http;
+using System.Web;
+
 
 namespace Roadkill.Tests.Unit.StubsAndMocks.Mvc
 {
@@ -8,7 +10,7 @@ namespace Roadkill.Tests.Unit.StubsAndMocks.Mvc
 	/// </summary>
 	public class MvcMockContainer
 	{
-		public Mock<HttpContextBase> Context { get; set; }
+		public Mock<HttpContext> Context { get; set; }
 		public Mock<HttpRequestBase> Request { get; set; }
 		public Mock<HttpResponseBase> Response { get; set; }
 		public Mock<HttpSessionStateBase> SessionState { get; set; }

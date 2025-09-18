@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Web;
 using NUnit.Framework;
@@ -6,6 +6,8 @@ using Roadkill.Core.Attachments;
 using Roadkill.Core.Configuration;
 using Roadkill.Core.Services;
 using Roadkill.Tests.Unit.StubsAndMocks;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Attachments
 {
@@ -137,7 +139,7 @@ namespace Roadkill.Tests.Unit.Attachments
 			string actualPath = handler.TranslateUrlPathToFilePath(localPath, appPath);
 
 			// Assert
-			Assert.That(actualPath, Is.EqualTo(expectedPath), "Failed with {0} {1} {2}", localPath, appPath, expectedPath);
+			ClassicAssert.AreEqual(expectedPath, actualPath, "Failed with {0} {1} {2}", localPath, appPath, expectedPath);
 		}
 	}
 }

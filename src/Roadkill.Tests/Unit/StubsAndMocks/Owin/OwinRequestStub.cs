@@ -1,10 +1,12 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Security.Principal;
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Owin;
 using Microsoft.Owin;
+
 
 namespace Roadkill.Tests.Unit.StubsAndMocks.Owin
 {

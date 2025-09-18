@@ -1,4 +1,4 @@
-﻿#if !MONO
+#if !MONO
 using System.Collections.Generic;
 using System.Linq;
 using Moq;
@@ -8,6 +8,8 @@ using Roadkill.Core.Configuration;
 using Roadkill.Core.Database;
 using Roadkill.Core.Mvc.ViewModels;
 using Roadkill.Core.Security.Windows;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Services
 {
@@ -78,7 +80,7 @@ namespace Roadkill.Tests.Unit.Services
 		[Test]
 		public void editors_should_not_be_admins()
 		{
-			// Arrange		
+			// Arrange
 
 			// Act + Assert
 			Assert.That(_userService.IsAdmin("editor1"), Is.False);
@@ -99,7 +101,7 @@ namespace Roadkill.Tests.Unit.Services
 		[Test]
 		public void getuser_should_return_object_with_permissions()
 		{
-			// Arrange			
+			// Arrange
 
 			// Act
 			User user = _userService.GetUser("editor1");
@@ -152,39 +154,39 @@ namespace Roadkill.Tests.Unit.Services
 		}
 
 		[Test]
-		[ExpectedException(typeof(SecurityException))]
 		public void Empty_Ldap_String_Should_Throw_SecurityException_In_Constructor()
 		{
 			// Arrange + act + assert
 			_applicationSettings.LdapConnectionString = "";
-			ActiveDirectoryUserService service = new ActiveDirectoryUserService(_applicationSettings, _repository, _adProviderMock.Object);
+			Assert.Throws<SecurityException>(() =>
+				new ActiveDirectoryUserService(_applicationSettings, _repository, _adProviderMock.Object));
 		}
 
 		[Test]
-		[ExpectedException(typeof(SecurityException))]
 		public void Wrong_Format_Ldap_String_Should_Throw_SecurityException_In_Constructor()
 		{
 			// Arrange + act + assert
 			_applicationSettings.LdapConnectionString = "iforgot.the.ldap.part.com";
-			ActiveDirectoryUserService service = new ActiveDirectoryUserService(_applicationSettings, _repository, _adProviderMock.Object);
+			Assert.Throws<SecurityException>(() =>
+				new ActiveDirectoryUserService(_applicationSettings, _repository, _adProviderMock.Object));
 		}
 
 		[Test]
-		[ExpectedException(typeof(SecurityException))]
 		public void No_Admin_Group_Should_Throw_SecurityException_In_Constructor()
 		{
 			// Arrange + act + assert
 			_applicationSettings.AdminRoleName = "";
-			ActiveDirectoryUserService service = new ActiveDirectoryUserService(_applicationSettings, _repository, _adProviderMock.Object);
+			Assert.Throws<SecurityException>(() =>
+				new ActiveDirectoryUserService(_applicationSettings, _repository, _adProviderMock.Object));
 		}
 
 		[Test]
-		[ExpectedException(typeof(SecurityException))]
 		public void No_Editor_Group_Should_Throw_SecurityException_In_Constructor()
 		{
 			// Arrange + act + assert
 			_applicationSettings.EditorRoleName = "";
-			ActiveDirectoryUserService service = new ActiveDirectoryUserService(_applicationSettings, _repository, _adProviderMock.Object);
+			Assert.Throws<SecurityException>(() =>
+				new ActiveDirectoryUserService(_applicationSettings, _repository, _adProviderMock.Object));
 		}
 	}
 }

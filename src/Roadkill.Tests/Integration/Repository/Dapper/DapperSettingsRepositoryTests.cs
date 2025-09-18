@@ -1,7 +1,9 @@
-﻿using System;
+using System;
 using NUnit.Framework;
 using Roadkill.Core.Database.Repositories;
 using Roadkill.Core.Database.Repositories.Dapper;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Integration.Repository.Dapper
 {

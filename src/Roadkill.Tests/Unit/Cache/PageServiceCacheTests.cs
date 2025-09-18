@@ -1,10 +1,8 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.Caching;
 using System.Text;
-using System.Web;
-using System.Web.Mvc;
 using Moq;
 using NUnit.Framework;
 using Roadkill.Core.Cache;
@@ -16,6 +14,13 @@ using Roadkill.Core.Mvc.Controllers;
 using Roadkill.Core.Mvc.ViewModels;
 using Roadkill.Tests.Unit.StubsAndMocks;
 using Roadkill.Tests.Unit.StubsAndMocks.Mvc;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Filters;
+
+using NUnit.Framework.Legacy;
+
+using Microsoft.AspNetCore.Http;
+
 
 namespace Roadkill.Tests.Unit.Cache
 {
@@ -466,20 +471,30 @@ namespace Roadkill.Tests.Unit.Cache
 		private ResultExecutedContext CreateContext(WikiController wikiController)
 		{
 			// HTTP Context
-			ControllerContext controllerContext = new Mock<ControllerContext>().Object;
 			MvcMockContainer container = new MvcMockContainer();
-			HttpContextBase context = MvcMockHelpers.FakeHttpContext(container);
-			controllerContext.HttpContext = context;
+			HttpContext context = MvcMockHelpers.FakeHttpContext(container);
 
-			// ResultExecutedContext
+			// Create ActionContext with the controller
+			ActionContext actionContext = new ActionContext
+			{
+				HttpContext = context,
+				RouteData = new Microsoft.AspNetCore.Routing.RouteData(),
+				ActionDescriptor = new Microsoft.AspNetCore.Mvc.Controllers.ControllerActionDescriptor()
+			};
+			actionContext.RouteData.Values.Add("id", 1);
+
+			// ResultExecutedContext - Note the parameter order is different in ASP.NET Core
 			ActionResult result = new ViewResult();
 			Exception exception = new Exception();
 			bool cancelled = true;
 
-			ResultExecutedContext filterContext = new ResultExecutedContext(controllerContext, result, cancelled, exception);
-			filterContext.Controller = wikiController;
-			filterContext.RouteData.Values.Add("id", 1);
-			filterContext.HttpContext = context;
+			// In ASP.NET Core, the constructor takes (ActionContext, IList<IFilterMetadata>, IActionResult, object)
+			ResultExecutedContext filterContext = new ResultExecutedContext(
+				actionContext,
+				new List<IFilterMetadata>(),
+				result,
+				wikiController
+			);
 
 			return filterContext;
 		}

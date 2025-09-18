@@ -1,6 +1,8 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using Roadkill.Core.Database.Schema;
 using Roadkill.Tests.Unit.StubsAndMocks;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Database
 {
@@ -40,7 +42,7 @@ namespace Roadkill.Tests.Unit.Database
 			schema.Create(dbCommand);
 
 			// Assert
-			Assert.That(dbCommand.CommandText, Is.StringContaining("CREATE TABLE"));
+			Assert.That(dbCommand.CommandText, Does.Contain("CREATE TABLE"));
 		}
 
         [Test]
@@ -57,7 +59,7 @@ namespace Roadkill.Tests.Unit.Database
 			schema.Drop(dbCommand);
 
 			// Assert
-			Assert.That(dbCommand.CommandText, Is.StringContaining("DROP"));
+			Assert.That(dbCommand.CommandText, Does.Contain("DROP"));
 		}
 	}
 }

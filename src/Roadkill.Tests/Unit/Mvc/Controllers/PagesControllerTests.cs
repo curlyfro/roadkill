@@ -1,7 +1,6 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web.Mvc;
 using Moq;
 using NUnit.Framework;
 using Roadkill.Core.Configuration;
@@ -12,6 +11,26 @@ using Roadkill.Core.Mvc.ViewModels;
 using Roadkill.Core.Services;
 using Roadkill.Tests.Unit.StubsAndMocks;
 using Roadkill.Tests.Unit.StubsAndMocks.Mvc;
+using Microsoft.AspNetCore.Mvc;
+
+using NUnit.Framework.Legacy;
+using static NUnit.Framework.Legacy.ClassicAssert;
+
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+
+// Custom JavaScriptResult for testing
+public class JavaScriptResult : ContentResult
+{
+    public string Script { get; set; }
+
+    public JavaScriptResult(string script)
+    {
+        Script = script;
+        ContentType = "application/javascript";
+        Content = script;
+    }
+}
+
 
 namespace Roadkill.Tests.Unit.Mvc.Controllers
 {
@@ -46,7 +65,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 
 			_settingsRepository = _container.SettingsRepository;
 			_pageRepository = _container.PageRepository;
-			
+
 			_pluginFactory = _container.PluginFactory;
 			_settingsService = _container.SettingsService;
 			_userService = _container.UserService;
@@ -116,7 +135,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			Assert.That(result, Is.TypeOf<ViewResult>(), "ViewResult");
 
 			IEnumerable<PageViewModel> model = result.ModelFromActionResult<IEnumerable<PageViewModel>>();
-			Assert.NotNull(model, "Null model");
+			NotNull(model, "Null model");
 
 			List<PageViewModel> summaryList = model.OrderBy(p => p.Id).ToList();
 			_pageServiceMock.Verify(x => x.AllPages(false));
@@ -139,7 +158,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			Assert.That(result, Is.TypeOf<ViewResult>(), "ViewResult");
 
 			IEnumerable<TagViewModel> model = result.ModelFromActionResult<IEnumerable<TagViewModel>>();
-			Assert.NotNull(model, "Null model");
+			NotNull(model, "Null model");
 			_pageServiceMock.Verify(x => x.AllTags());
 		}
 
@@ -154,17 +173,16 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			page2.Tags = "z-tag,a-tag";
 
 			// Act
-			ActionResult result = _pagesController.AllTagsAsJson();		
+			ActionResult result = _pagesController.AllTagsAsJson();
 
 			// Assert
 			Assert.That(result, Is.TypeOf<JsonResult>(), "JsonResult");
 
 			JsonResult jsonResult = result as JsonResult;
-			Assert.NotNull(jsonResult, "Null jsonResult");
+			NotNull(jsonResult, "Null jsonResult");
 
-			var xxx = jsonResult.Data.GetType();
-			Assert.That(jsonResult.JsonRequestBehavior, Is.EqualTo(JsonRequestBehavior.AllowGet));
-			Assert.That(jsonResult.Data, Is.AssignableTo<IEnumerable<string>>());
+			var xxx = jsonResult.Value.GetType();
+			Assert.That(jsonResult.Value, Is.AssignableTo<IEnumerable<string>>());
 			_pageServiceMock.Verify(x => x.AllTags());
 		}
 
@@ -189,7 +207,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 
 			Assert.That(result, Is.TypeOf<ViewResult>(), "ViewResult");
 			IEnumerable<PageViewModel> model = result.ModelFromActionResult<IEnumerable<PageViewModel>>();
-			Assert.NotNull(model, "Null model");
+			NotNull(model, "Null model");
 			_pageServiceMock.Verify(x => x.AllPagesCreatedBy(username));
 		}
 
@@ -215,7 +233,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 
 			Assert.That(result, Is.TypeOf<ViewResult>(), "ViewResult");
 			IEnumerable<PageViewModel> model = result.ModelFromActionResult<IEnumerable<PageViewModel>>();
-			Assert.NotNull(model, "Null model");
+			NotNull(model, "Null model");
 			_pageServiceMock.Verify(x => x.AllPagesCreatedBy(username));
 		}
 
@@ -232,7 +250,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Assert
 			Assert.That(result, Is.TypeOf<RedirectToRouteResult>(), "RedirectToRouteResult");
 			RedirectToRouteResult redirectResult = result as RedirectToRouteResult;
-			Assert.NotNull(redirectResult, "Null RedirectToRouteResult");
+			NotNull(redirectResult, "Null RedirectToRouteResult");
 
 			Assert.That(redirectResult.RouteValues["action"], Is.EqualTo("AllPages"));
 			_pageServiceMock.Verify(x => x.DeletePage(50));
@@ -249,7 +267,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Assert
 			Assert.That(result, Is.TypeOf<RedirectToRouteResult>(), "RedirectToRouteResult");
 			RedirectToRouteResult redirectResult = result as RedirectToRouteResult;
-			Assert.NotNull(redirectResult, "Null RedirectToRouteResult");
+			NotNull(redirectResult, "Null RedirectToRouteResult");
 
 			Assert.That(redirectResult.RouteValues["action"], Is.EqualTo("New"));
 		}
@@ -267,9 +285,9 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			ActionResult result = _pagesController.Edit(page.Id);
 
 			// Assert
-			Assert.That(result, Is.TypeOf<HttpStatusCodeResult>(), "HttpStatusCodeResult");
-			HttpStatusCodeResult statusResult = result as HttpStatusCodeResult;
-			Assert.NotNull(statusResult, "Null HttpStatusCodeResult");
+			Assert.That(result, Is.TypeOf<StatusCodeResult>(), "StatusCodeResult");
+			StatusCodeResult statusResult = result as StatusCodeResult;
+			NotNull(statusResult, "Null StatusCodeResult");
 
 			Assert.That(statusResult.StatusCode, Is.EqualTo(403));
 		}
@@ -288,7 +306,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Assert
 			Assert.That(result, Is.TypeOf<ViewResult>(), "ViewResult");
 			ViewResult viewResult = result as ViewResult;
-			Assert.NotNull(viewResult, "Null viewResult");
+			NotNull(viewResult, "Null viewResult");
 			_pageServiceMock.Verify(x => x.GetById(page.Id, It.IsAny<bool>()));
 		}
 
@@ -312,7 +330,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Assert
 			Assert.That(result, Is.TypeOf<RedirectToRouteResult>(), "RedirectToRouteResult");
 			RedirectToRouteResult redirectResult = result as RedirectToRouteResult;
-			Assert.NotNull(redirectResult, "Null RedirectToRouteResult");
+			NotNull(redirectResult, "Null RedirectToRouteResult");
 
 			Assert.That(redirectResult.RouteValues["action"], Is.EqualTo("Index"));
 			Assert.That(redirectResult.RouteValues["controller"], Is.EqualTo("Wiki"));
@@ -336,7 +354,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 
 			// Assert
 			Assert.That(result, Is.TypeOf<ViewResult>(), "ViewResult");
-			Assert.False(_pagesController.ModelState.IsValid);
+			False(_pagesController.ModelState.IsValid);
 		}
 
 		[Test]
@@ -391,11 +409,11 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Assert
 			Assert.That(result, Is.TypeOf<ViewResult>(), "ActionResult is not a ViewResult");
 			ViewResult viewResult = result as ViewResult;
-			Assert.NotNull(viewResult, "Null viewResult");
+			NotNull(viewResult, "Null viewResult");
 			Assert.That(viewResult.ViewName, Is.EqualTo("Edit"));
-			
+
 			PageViewModel model = viewResult.ModelFromActionResult<PageViewModel>();
-			Assert.NotNull(model, "Null model");
+			NotNull(model, "Null model");
 			Assert.That(model.Title, Is.EqualTo(title));
 		}
 
@@ -423,7 +441,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Assert
 			Assert.That(result, Is.TypeOf<RedirectToRouteResult>(), "RedirectToRouteResult not returned");
 			RedirectToRouteResult redirectResult = result as RedirectToRouteResult;
-			Assert.NotNull(redirectResult, "Null RedirectToRouteResult");
+			NotNull(redirectResult, "Null RedirectToRouteResult");
 
 			Assert.That(redirectResult.RouteValues["action"], Is.EqualTo("Index"));
 			Assert.That(redirectResult.RouteValues["controller"], Is.EqualTo("Wiki"));
@@ -444,7 +462,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 
 			// Assert
 			Assert.That(result, Is.TypeOf<ViewResult>(), "ViewResult");
-			Assert.False(_pagesController.ModelState.IsValid);
+			False(_pagesController.ModelState.IsValid);
 		}
 
 		[Test]
@@ -466,7 +484,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Assert
 			Assert.That(result, Is.TypeOf<RedirectToRouteResult>(), "RedirectToRouteResult not returned");
 			RedirectToRouteResult redirectResult = result as RedirectToRouteResult;
-			Assert.NotNull(redirectResult, "Null RedirectToRouteResult");
+			NotNull(redirectResult, "Null RedirectToRouteResult");
 
 			Assert.That(redirectResult.RouteValues["action"], Is.EqualTo("History"));
 			Assert.That(redirectResult.RouteValues["id"], Is.EqualTo(1));
@@ -491,7 +509,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Assert
 			Assert.That(result, Is.TypeOf<RedirectToRouteResult>(), "RedirectToRouteResult not returned");
 			RedirectToRouteResult redirectResult = result as RedirectToRouteResult;
-			Assert.NotNull(redirectResult, "Null RedirectToRouteResult");
+			NotNull(redirectResult, "Null RedirectToRouteResult");
 
 			Assert.That(redirectResult.RouteValues["action"], Is.EqualTo("Index"));
 			Assert.That(redirectResult.RouteValues["controller"], Is.EqualTo("Home"));
@@ -534,7 +552,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers
 			// Assert
 			Assert.That(result, Is.TypeOf<ViewResult>(), "ViewResult");
 			ViewResult viewResult = result as ViewResult;
-			Assert.NotNull(viewResult, "Null ViewResult");
+			NotNull(viewResult, "Null ViewResult");
 
 			PageViewModel model = viewResult.ModelFromActionResult<PageViewModel>();
 			Assert.That(model.Content, Contains.Substring("version2 text"));

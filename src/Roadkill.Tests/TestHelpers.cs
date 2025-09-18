@@ -1,12 +1,8 @@
-﻿using System;
+using System;
 using System.Configuration;
-using System.Data.SqlClient;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
-using System.Web.Mvc;
-using IisConfiguration;
-using IisConfiguration.Logging;
 using Microsoft.Web.Administration;
 using Npgsql;
 using Roadkill.Core;
@@ -17,6 +13,10 @@ using Roadkill.Core.DependencyResolution.StructureMap;
 using Roadkill.Tests.Unit.StubsAndMocks;
 using StructureMap;
 using Configuration = System.Configuration.Configuration;
+using Microsoft.Data.SqlClient;
+
+using Microsoft.AspNetCore.Mvc;
+
 
 namespace Roadkill.Tests
 {
@@ -32,27 +32,35 @@ namespace Roadkill.Tests
 			return Process.GetProcessesByName("mongod").Any();
 		}
 
-		public static void CreateIisTestSite()
+	public static void CreateIisTestSite()
+	{
+		Console.WriteLine("Setting up IIS test site");
+
+		// Current directory: src\Roadkill.Tests\bin\Debug
+		string webRoot = Environment.CurrentDirectory + @"..\..\..\..\Roadkill.Web";
+		var dirInfo = new DirectoryInfo(webRoot);
+
+		using (ServerManager serverManager = new ServerManager())
 		{
-			var logger = new ConsoleLogger();
-			var serverConfig = new WebServerConfig(logger);
+			// Create app pool
+			ApplicationPool appPool = serverManager.ApplicationPools.Add(TestConstants.WEB_SITENAME);
+			appPool.ManagedRuntimeVersion = "v4.0";
+			appPool.ManagedPipelineMode = ManagedPipelineMode.Integrated;
+			appPool.ProcessModel.IdentityType = ProcessModelIdentityType.LocalService;
+			appPool.ProcessModel.IdleTimeout = TimeSpan.FromMinutes(60);
+			appPool.ProcessModel.PingingEnabled = false;
 
-			// Current directory: src\Roadkill.Tests\bin\Debug
-			string webRoot = Environment.CurrentDirectory + @"..\..\..\..\Roadkill.Web";
-			var dirInfo = new DirectoryInfo(webRoot);
+			// Create site
+			Site site = serverManager.Sites.Add(TestConstants.WEB_SITENAME, dirInfo.FullName, TestConstants.WEB_PORT);
+			site.Applications[0].ApplicationPoolName = TestConstants.WEB_SITENAME;
 
-			serverConfig
-				.AddAppPool(TestConstants.WEB_SITENAME, "v4.0", ManagedPipelineMode.Integrated,
-					ProcessModelIdentityType.LocalService)
-				.WithProcessModel(TimeSpan.FromMinutes(60), false)
-				.Commit();
+			// Disable logging
+			site.LogFile.Enabled = false;
 
-			serverConfig
-				.AddSite(TestConstants.WEB_SITENAME, TestConstants.WEB_PORT, TestConstants.WEB_PORT)
-				.AddApplication("/", dirInfo.FullName, TestConstants.WEB_SITENAME)
-				.WithLogging(false)
-				.Commit();
+			serverManager.CommitChanges();
+			Console.WriteLine("IIS test site created successfully");
 		}
+	}
 
 		public static void SetRoadkillConfigToUnInstalled()
 		{

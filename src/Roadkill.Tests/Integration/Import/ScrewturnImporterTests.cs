@@ -1,6 +1,5 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.Data.SqlClient;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -10,6 +9,10 @@ using Roadkill.Core.Configuration;
 using Roadkill.Core.Database;
 using Roadkill.Core.Database.LightSpeed;
 using Roadkill.Core.Import;
+using Microsoft.Data.SqlClient;
+
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Integration.Import
 {
@@ -75,7 +78,7 @@ namespace Roadkill.Tests.Integration.Import
 			Assert.That(pages.Count, Is.EqualTo(3));
 
 			Page page1 = pages.FirstOrDefault(x => x.Title == "Screwturn page 1");
-			PageContent pageContent1 = pageRepository.GetLatestPageContent(page1.Id);			
+			PageContent pageContent1 = pageRepository.GetLatestPageContent(page1.Id);
 			Assert.That(page1.Tags, Is.EqualTo("Category1,"));
 
 			AssertSameDateTimes(page1.CreatedOn, "2013-08-11 18:05");
@@ -149,8 +152,8 @@ namespace Roadkill.Tests.Integration.Import
 			FileInfo fileInfo1 = new FileInfo(file1);
 			FileInfo fileInfo2 = new FileInfo(file2);
 
-			Assert.True(fileInfo1.Exists);
-			Assert.True(fileInfo2.Exists);
+			ClassicAssert.True(fileInfo1.Exists);
+			ClassicAssert.True(fileInfo2.Exists);
 
 			Assert.That(fileInfo1.Length, Is.GreaterThan(0));
 			Assert.That(fileInfo2.Length, Is.GreaterThan(0));

@@ -1,5 +1,4 @@
-﻿using System.IO;
-using System.Web.Mvc;
+using System.IO;
 using Moq;
 using NUnit.Framework;
 using Roadkill.Core;
@@ -10,6 +9,14 @@ using Roadkill.Core.Mvc.ViewModels;
 using Roadkill.Core.Services;
 using Roadkill.Tests.Unit.StubsAndMocks;
 using Roadkill.Tests.Unit.StubsAndMocks.Mvc;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using NUnit.Framework.Legacy;
+using Microsoft.AspNetCore.Mvc.ViewEngines;
+using Microsoft.AspNetCore.Mvc.ViewFeatures;
+using Microsoft.AspNetCore.Html;
+using System.Web.Mvc;
+
 
 namespace Roadkill.Tests.Unit.Extensions
 {
@@ -50,9 +57,11 @@ namespace Roadkill.Tests.Unit.Extensions
 			_wikiController.SetFakeControllerContext("~/wiki/index/1");
 
 			// HtmlHelper setup
-			var viewDataDictionary = new ViewDataDictionary();
-			_viewContext = new ViewContext(_wikiController.ControllerContext, new Mock<IView>().Object, viewDataDictionary, new TempDataDictionary(), new StringWriter());
-			var mockViewDataContainer = new Mock<IViewDataContainer>();
+			var modelMetadataProvider = new Microsoft.AspNetCore.Mvc.ModelBinding.EmptyModelMetadataProvider();
+			var viewDataDictionary = new ViewDataDictionary(modelMetadataProvider, new Microsoft.AspNetCore.Mvc.ModelBinding.ModelStateDictionary());
+			var mockTempData = new Mock<ITempDataDictionary>().Object;
+			_viewContext = new ViewContext(_wikiController.ControllerContext, new Mock<IView>().Object, viewDataDictionary, mockTempData, new StringWriter());
+			var mockViewDataContainer = new Mock<System.Web.Mvc.IViewDataContainer>();
 			mockViewDataContainer.Setup(v => v.ViewData).Returns(viewDataDictionary);
 
 			_htmlHelper = new HtmlHelper(_viewContext, mockViewDataContainer.Object);
@@ -66,10 +75,10 @@ namespace Roadkill.Tests.Unit.Extensions
 			_pageService.AddPage(new PageViewModel() { Title = "Page2", RawTags = "software,page2", Content = "page 2 content" });
 
 			// Act
-			MvcHtmlString htmlString = _htmlHelper.RenderPageByTag("software");
+			HtmlString htmlString = _htmlHelper.RenderPageByTag("software");
 
 			// Assert
-			Assert.That(htmlString.ToHtmlString(), Is.EqualTo("<p>page 1 content\n</p>"));
+			Assert.That(htmlString.ToString(), Is.EqualTo("<p>page 1 content\n</p>"));
 		}
 
 		[Test]
@@ -80,10 +89,10 @@ namespace Roadkill.Tests.Unit.Extensions
 			_pageService.AddPage(new PageViewModel() { Title = "Page2", RawTags = "software, page2", Content = "page 2 content" });
 
 			// Act
-			MvcHtmlString htmlString = _htmlHelper.RenderPageByTag("page2");
+			HtmlString htmlString = _htmlHelper.RenderPageByTag("page2");
 
 			// Assert
-			Assert.That(htmlString.ToHtmlString(), Is.EqualTo("<p>page 2 content\n</p>"));
+			Assert.That(htmlString.ToString(), Is.EqualTo("<p>page 2 content\n</p>"));
 		}
 
 		[Test]
@@ -94,10 +103,10 @@ namespace Roadkill.Tests.Unit.Extensions
 			_pageService.AddPage(new PageViewModel() { Title = "Page2", RawTags = "software, page2", Content = "page 2 content" });
 
 			// Act
-			MvcHtmlString htmlString = _htmlHelper.RenderPageByTag("no-tag");
+			HtmlString htmlString = _htmlHelper.RenderPageByTag("no-tag");
 
 			// Assert
-			Assert.That(htmlString.ToHtmlString(), Is.EqualTo(""));
+			Assert.That(htmlString.ToString(), Is.EqualTo(""));
 		}
 
 		[Test]
@@ -107,21 +116,21 @@ namespace Roadkill.Tests.Unit.Extensions
 			_viewContext.Controller = new Mock<System.Web.Mvc.ControllerBase>().Object;
 
 			// Act
-			MvcHtmlString htmlString = _htmlHelper.RenderPageByTag("tag1");
+			HtmlString htmlString = _htmlHelper.RenderPageByTag("tag1");
 
 			// Assert
-			Assert.That(htmlString.ToHtmlString(), Is.EqualTo(""));
+			Assert.That(htmlString.ToString(), Is.EqualTo(""));
 		}
 
 		[Test]
-		[Ignore]
+		[Ignore("Can't mock DropDownList as it relies on private/internal implementations")]
 		public void DropDownBox1_Should()
 		{
 			// Can't mock DropDownList as it relies on private/internal implementations in System.Web.Mvc
 		}
 
 		[Test]
-		[Ignore]
+		[Ignore("Can't mock DropDownList as it relies on private/internal implementations")]
 		public void DropDownBox2_Should()
 		{
 			// Can't mock DropDownList as it relies on private/internal implementations in System.Web.Mvc
@@ -129,26 +138,26 @@ namespace Roadkill.Tests.Unit.Extensions
 		}
 
 		[Test]
-		[Ignore]
+		[Ignore("RenderPartials can't be tested without ridiculous amounts of setup")]
 		public void DialogPartial_Should_()
 		{
 			// RenderPartials can't be tested without ridiculous amounts of setup
 		}
 
 		[Test]
-		[Ignore]
+		[Ignore("RenderPartials can't be tested without ridiculous amounts of setup")]
 		public void DialogPartial2_Should_()
 		{
 			// RenderPartialscan't be tested without ridiculous amounts of setup
 		}
 
-		[Ignore]
+		[Ignore("RenderPartials can't be tested without ridiculous amounts of setup")]
 		[Test]
 		public void sitesettingsnavigation_should_()
 		{
 			// RenderPartials can't be tested without ridiculous amounts of setup
 		}
-		
+
 		// All Bootstrap Helpers are the same as above
 	}
 }

@@ -1,6 +1,8 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using NUnit.Framework;
 using Roadkill.Core.Import;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Import
 {

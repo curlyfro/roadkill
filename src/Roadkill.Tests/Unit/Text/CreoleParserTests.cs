@@ -1,6 +1,8 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using Roadkill.Core.Configuration;
 using Roadkill.Core.Converters;
+using NUnit.Framework.Legacy;
+
 
 // Reference:
 // http://www.wikicreole.org/attach/Creole1.0TestCases/creole1.0test.txt

@@ -1,6 +1,9 @@
-﻿using NUnit.Framework;
+using NUnit.Framework;
 using OpenQA.Selenium;
 using OpenQA.Selenium.Support.UI;
+using NUnit.Framework.Legacy;
+using NUnit.Framework.Constraints;
+
 
 namespace Roadkill.Tests.Acceptance.Webdriver
 {
@@ -20,7 +23,7 @@ namespace Roadkill.Tests.Acceptance.Webdriver
 			// Assert
 			Assert.That(Driver.ElementValue("#SiteName"), Is.EqualTo("Acceptance Tests"));
 			Assert.That(Driver.ElementValue("#SiteUrl"), Is.EqualTo(TestConstants.WEB_BASEURL));
-			Assert.That(Driver.ElementValue("#ConnectionString"), Is.StringStarting(TestConstants.SQLSERVER_CONNECTION_STRING));
+			Assert.That(Driver.ElementValue("#ConnectionString"), Does.StartWith(TestConstants.SQLSERVER_CONNECTION_STRING));
 			Assert.That(Driver.ElementValue("#RecaptchaPrivateKey"), Is.EqualTo("recaptcha-private-key"));
 			Assert.That(Driver.ElementValue("#RecaptchaPublicKey"), Is.EqualTo("recaptcha-public-key"));
 			Assert.That(Driver.ElementValue("#EditorRoleName"), Is.EqualTo("Editor"));
@@ -28,18 +31,18 @@ namespace Roadkill.Tests.Acceptance.Webdriver
 			Assert.That(Driver.ElementValue("#AttachmentsFolder"), Is.EqualTo(@"~/App_Data/Attachments"));
 			Assert.That(Driver.ElementValue("#AllowedFileTypes"), Is.EqualTo("jpg,png,gif,zip,xml,pdf"));
 
-			Assert.False(Driver.IsCheckboxChecked("UseWindowsAuth"));
-			Assert.True(Driver.IsCheckboxChecked("AllowUserSignup"));
-			Assert.False(Driver.IsCheckboxChecked("IsRecaptchaEnabled"));
-			Assert.False(Driver.IsCheckboxChecked("UseObjectCache"));
-			Assert.False(Driver.IsCheckboxChecked("UseBrowserCache"));
+			ClassicAssert.False(Driver.IsCheckboxChecked("UseWindowsAuth"));
+			ClassicAssert.True(Driver.IsCheckboxChecked("AllowUserSignup"));
+			ClassicAssert.False(Driver.IsCheckboxChecked("IsRecaptchaEnabled"));
+			ClassicAssert.False(Driver.IsCheckboxChecked("UseObjectCache"));
+			ClassicAssert.False(Driver.IsCheckboxChecked("UseBrowserCache"));
 
 			Assert.That(Driver.FindElements(By.CssSelector("#DatabaseName option")).Count, Is.EqualTo(4));
 			SelectElement element = new SelectElement(Driver.FindElement(By.CssSelector("#DatabaseName")));
 			Assert.That(element.SelectedOption.GetAttribute("value"), Is.EqualTo("SqlServer2008"));
 			Assert.That(Driver.SelectedIndex("#MarkupType"), Is.EqualTo(0));
 			Assert.That(Driver.SelectedIndex("#Theme"), Is.EqualTo(3));
-			Assert.False(Driver.IsCheckboxChecked("OverwriteExistingFiles"));
+			ClassicAssert.False(Driver.IsCheckboxChecked("OverwriteExistingFiles"));
 			Assert.That(Driver.ElementValue("#HeadContent"), Is.EqualTo(""));
 			Assert.That(Driver.ElementValue("#MenuMarkup"), Is.EqualTo("* %mainpage%\r\n* %categories%\r\n* %allpages%\r\n* %newpage%\r\n* %managefiles%\r\n* %sitesettings%\r\n\r\n"));
 		}

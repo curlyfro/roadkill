@@ -1,5 +1,7 @@
 using NUnit.Framework;
 using OpenQA.Selenium;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Acceptance.Webdriver
 {
@@ -18,7 +20,7 @@ namespace Roadkill.Tests.Acceptance.Webdriver
 
 			// Act
 			Driver.FindElement(By.CssSelector("input[value=Login]")).Click();
-			
+
 			// Assert
 			Assert.That(Driver.FindElement(By.CssSelector("#loggedinas a")).Text,Is.EqualTo("Logged in as admin"));
 		}
@@ -82,9 +84,9 @@ namespace Roadkill.Tests.Acceptance.Webdriver
 			Driver.FindElement(By.CssSelector("#loggedinas a[href='/user/logout']")).Click(); // do it by url to be safe
 
 			// Assert
-			Assert.That(Driver.FindElement(By.CssSelector("#loggedinas a")).Text, Is.EqualTo("Login"));			
+			Assert.That(Driver.FindElement(By.CssSelector("#loggedinas a")).Text, Is.EqualTo("Login"));
 			string actual = Driver.FindElement(By.CssSelector("#loggedinas")).Text;
-			Assert.That(actual, Is.StringContaining("Not logged in"));
+			Assert.That(actual, Does.Contain("Not logged in"));
 		}
 	}
 }

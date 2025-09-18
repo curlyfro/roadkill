@@ -1,5 +1,5 @@
 ﻿@model PageViewModel
-@{ 
+@{
 	ViewBag.Title = string.Format(SiteStrings.Version_Title, Model.VersionNumber);
 }
 
@@ -8,5 +8,5 @@
 
 
 <div id="diff-pagecontent">
- @MvcHtmlString.Create(Model.Content)
+ @(new HtmlString(Model.Content))
 </div>

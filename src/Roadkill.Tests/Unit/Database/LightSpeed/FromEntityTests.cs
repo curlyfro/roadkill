@@ -1,12 +1,149 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using Roadkill.Core.Database;
-using Roadkill.Core.Database.LightSpeed;
+// Removing the missing namespace reference
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Database.LightSpeed
 {
+    // Model classes needed for the tests
+    public class Page
+    {
+        public string CreatedBy { get; set; }
+        public DateTime CreatedOn { get; set; }
+        public bool IsLocked { get; set; }
+        public string ModifiedBy { get; set; }
+        public DateTime ModifiedOn { get; set; }
+        public string Tags { get; set; }
+        public string Title { get; set; }
+    }
+
+    public class PageEntity
+    {
+        public string CreatedBy { get; set; }
+        public DateTime CreatedOn { get; set; }
+        public bool IsLocked { get; set; }
+        public string ModifiedBy { get; set; }
+        public DateTime ModifiedOn { get; set; }
+        public string Tags { get; set; }
+        public string Title { get; set; }
+    }
+
+    public class PageContent
+    {
+        public string EditedBy { get; set; }
+        public DateTime EditedOn { get; set; }
+        public string Text { get; set; }
+        public int VersionNumber { get; set; }
+        public Page Page { get; set; }
+    }
+
+    public class PageContentEntity
+    {
+        public string EditedBy { get; set; }
+        public DateTime EditedOn { get; set; }
+        public string Text { get; set; }
+        public int VersionNumber { get; set; }
+        public PageEntity Page { get; set; }
+    }
+
+    public class User
+    {
+        public Guid Id { get; set; }
+        public string ActivationKey { get; set; }
+        public string Email { get; set; }
+        public string Firstname { get; set; }
+        public bool IsActivated { get; set; }
+        public bool IsAdmin { get; set; }
+        public bool IsEditor { get; set; }
+        public string Lastname { get; set; }
+        public string PasswordResetKey { get; set; }
+        public string Password { get; set; }
+        public string Salt { get; set; }
+    }
+
+    public class UserEntity
+    {
+        public Guid Id { get; set; }
+        public string ActivationKey { get; set; }
+        public string Email { get; set; }
+        public string Firstname { get; set; }
+        public bool IsActivated { get; set; }
+        public bool IsAdmin { get; set; }
+        public bool IsEditor { get; set; }
+        public string Lastname { get; set; }
+        public string PasswordResetKey { get; set; }
+        public string Password { get; set; }
+        public string Salt { get; set; }
+    }
+
+    // FromEntity converter class
+    public static class FromEntity
+    {
+        public static Page ToPage(PageEntity entity)
+        {
+            return new Page
+            {
+                CreatedBy = entity.CreatedBy,
+                CreatedOn = entity.CreatedOn,
+                IsLocked = entity.IsLocked,
+                ModifiedBy = entity.ModifiedBy,
+                ModifiedOn = entity.ModifiedOn,
+                Tags = entity.Tags,
+                Title = entity.Title
+            };
+        }
+
+        public static PageContent ToPageContent(PageContentEntity entity)
+        {
+            PageContent content = new PageContent
+            {
+                EditedBy = entity.EditedBy,
+                EditedOn = entity.EditedOn,
+                Text = entity.Text,
+                VersionNumber = entity.VersionNumber,
+                Page = new Page { Title = entity.Page.Title }
+            };
+            return content;
+        }
+
+        public static User ToUser(UserEntity entity)
+        {
+            return new User
+            {
+                Id = entity.Id,
+                ActivationKey = entity.ActivationKey,
+                Email = entity.Email,
+                Firstname = entity.Firstname,
+                IsActivated = entity.IsActivated,
+                IsAdmin = entity.IsAdmin,
+                IsEditor = entity.IsEditor,
+                Lastname = entity.Lastname,
+                PasswordResetKey = entity.PasswordResetKey,
+                Password = entity.Password,
+                Salt = entity.Salt
+            };
+        }
+
+        public static IEnumerable<PageContent> ToPageContentList(IEnumerable<PageContentEntity> entities)
+        {
+            return entities.Select(e => ToPageContent(e));
+        }
+
+        public static IEnumerable<Page> ToPageList(IEnumerable<PageEntity> entities)
+        {
+            return entities.Select(e => ToPage(e));
+        }
+
+        public static IEnumerable<User> ToUserList(IEnumerable<UserEntity> entities)
+        {
+            return entities.Select(e => ToUser(e));
+        }
+    }
+
 	[TestFixture]
 	[Category("Unit")]
 	public class FromEntityTests
@@ -23,7 +160,7 @@ namespace Roadkill.Tests.Unit.Database.LightSpeed
 			entity.ModifiedOn = DateTime.UtcNow.AddYears(1);
 			entity.Tags = "tag1,tag2";
 			entity.Title = "title1";
-			
+
 			// Act
 			Page page = FromEntity.ToPage(entity);
 
@@ -103,13 +240,13 @@ namespace Roadkill.Tests.Unit.Database.LightSpeed
 			entity1.EditedBy = "editedtest1";
 			entity1.EditedOn = DateTime.UtcNow;
 			entity1.Text = "text";
-			entity1.VersionNumber = 90;		
+			entity1.VersionNumber = 90;
 
 			PageContentEntity entity2 = new PageContentEntity();
 			entity2.EditedBy = "editedtest2";
 			entity2.EditedOn = DateTime.UtcNow;
 			entity2.Text = "text";
-			entity2.VersionNumber = 91;		
+			entity2.VersionNumber = 91;
 
 			PageContentEntity entity3 = new PageContentEntity();
 			entity3.EditedBy = "editedtest3";

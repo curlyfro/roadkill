@@ -1,6 +1,8 @@
 using System.IO;
 using NUnit.Framework;
 using OpenQA.Selenium;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Acceptance.Webdriver
 {

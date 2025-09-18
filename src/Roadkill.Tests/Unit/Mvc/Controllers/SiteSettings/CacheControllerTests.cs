@@ -1,7 +1,6 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.Caching;
-using System.Web.Mvc;
 using NUnit.Framework;
 using Roadkill.Core;
 using Roadkill.Core.Cache;
@@ -10,6 +9,10 @@ using Roadkill.Core.Mvc.Controllers;
 using Roadkill.Core.Mvc.ViewModels;
 using Roadkill.Core.Services;
 using Roadkill.Tests.Unit.StubsAndMocks;
+using Microsoft.AspNetCore.Mvc;
+
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Mvc.Controllers.Admin
 {
@@ -55,7 +58,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers.Admin
 		public void index_should_return_viewmodel_with_filled_properties()
 		{
 			// Arrange
-			_applicationSettings.UseObjectCache = true;			
+			_applicationSettings.UseObjectCache = true;
 			_pageCache.Add(1, new PageViewModel());
 			_listCache.Add<string>("test", new List<string>());
 			_siteCache.AddMenu("menu");
@@ -67,7 +70,7 @@ namespace Roadkill.Tests.Unit.Mvc.Controllers.Admin
 			Assert.That(result, Is.Not.Null, "ViewResult");
 
 			CacheViewModel model = result.ModelFromActionResult<CacheViewModel>();
-			Assert.NotNull(model, "Null model");
+			Assert.That(model, Is.Not.Null, "Null model");
 			Assert.That(model.IsCacheEnabled, Is.True);
 			Assert.That(model.PageKeys.Count(), Is.EqualTo(1));
 			Assert.That(model.ListKeys.Count(), Is.EqualTo(1));

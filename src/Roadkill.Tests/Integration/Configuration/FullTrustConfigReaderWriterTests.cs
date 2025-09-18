@@ -7,6 +7,8 @@ using NUnit.Framework;
 using Roadkill.Core;
 using Roadkill.Core.Configuration;
 using Roadkill.Core.Mvc.ViewModels;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Integration.Configuration
 {
@@ -55,10 +57,14 @@ namespace Roadkill.Tests.Integration.Configuration
 
 			// Assert
 			System.Configuration.Configuration config = configManager.GetConfiguration();
-			GlobalizationSection globalizationSection = config.GetSection("system.web/globalization") as GlobalizationSection;
+			// In .NET 8, we need to access configuration differently as GlobalizationSection isn't directly available
+			ConfigurationSection globalizationSection = config.GetSection("system.web/globalization");
 
 			Assert.That(globalizationSection, Is.Not.Null);
-			Assert.That(globalizationSection.UICulture, Is.EqualTo("fr-FR"));
+			// Access properties through the ConfigurationSection API
+			var uiCultureProperty = globalizationSection.GetType().GetProperty("UICulture");
+			string uiCulture = uiCultureProperty?.GetValue(globalizationSection)?.ToString();
+			Assert.That(uiCulture, Is.EqualTo("fr-FR"));
 		}
 
 		[Test]
@@ -117,14 +123,23 @@ namespace Roadkill.Tests.Integration.Configuration
 
 			// Assert
 			System.Configuration.Configuration config = configManager.GetConfiguration();
-			AuthenticationSection authSection = config.GetSection("system.web/authentication") as AuthenticationSection;
+			ConfigurationSection authSection = config.GetSection("system.web/authentication");
 
 			Assert.That(authSection, Is.Not.Null);
-			Assert.That(authSection.Mode, Is.EqualTo(AuthenticationMode.Forms));
-			Assert.That(authSection.Forms.LoginUrl, Is.EqualTo("~/User/Login"));
+			var modeProperty = authSection.GetType().GetProperty("Mode");
+			var mode = modeProperty?.GetValue(authSection);
+			Assert.That(mode?.ToString(), Is.EqualTo("Forms"));
 
-			AnonymousIdentificationSection anonSection = config.GetSection("system.web/anonymousIdentification") as AnonymousIdentificationSection;
-			Assert.That(anonSection.Enabled, Is.True);
+			var formsProperty = authSection.GetType().GetProperty("Forms");
+			var forms = formsProperty?.GetValue(authSection);
+			var loginUrlProperty = forms?.GetType().GetProperty("LoginUrl");
+			var loginUrl = loginUrlProperty?.GetValue(forms)?.ToString();
+			Assert.That(loginUrl, Is.EqualTo("~/User/Login"));
+
+			ConfigurationSection anonSection = config.GetSection("system.web/anonymousIdentification");
+			var enabledProperty = anonSection.GetType().GetProperty("Enabled");
+			var enabled = (bool?)enabledProperty?.GetValue(anonSection);
+			Assert.That(enabled, Is.True);
 		}
 
 		[Test]
@@ -139,14 +154,23 @@ namespace Roadkill.Tests.Integration.Configuration
 
 			// Assert
 			System.Configuration.Configuration config = configManager.GetConfiguration();
-			AuthenticationSection authSection = config.GetSection("system.web/authentication") as AuthenticationSection;
+			ConfigurationSection authSection = config.GetSection("system.web/authentication");
 
 			Assert.That(authSection, Is.Not.Null);
-			Assert.That(authSection.Mode, Is.EqualTo(AuthenticationMode.Windows));
-			Assert.That(authSection.Forms.LoginUrl, Is.EqualTo("login.aspx")); // login.aspx is the default for windows auth
+			var modeProperty = authSection.GetType().GetProperty("Mode");
+			var mode = modeProperty?.GetValue(authSection);
+			Assert.That(mode?.ToString(), Is.EqualTo("Windows"));
 
-			AnonymousIdentificationSection anonSection = config.GetSection("system.web/anonymousIdentification") as AnonymousIdentificationSection;
-			Assert.That(anonSection.Enabled, Is.False);
+			var formsProperty = authSection.GetType().GetProperty("Forms");
+			var forms = formsProperty?.GetValue(authSection);
+			var loginUrlProperty = forms?.GetType().GetProperty("LoginUrl");
+			var loginUrl = loginUrlProperty?.GetValue(forms)?.ToString();
+			Assert.That(loginUrl, Is.EqualTo("login.aspx")); // login.aspx is the default for windows auth
+
+			ConfigurationSection anonSection = config.GetSection("system.web/anonymousIdentification");
+			var enabledProperty = anonSection.GetType().GetProperty("Enabled");
+			var enabled = (bool?)enabledProperty?.GetValue(anonSection);
+			Assert.That(enabled, Is.False);
 		}
 
 		[Test]
@@ -162,7 +186,7 @@ namespace Roadkill.Tests.Integration.Configuration
 			// Assert
 			Assert.That(appSettings.AdminRoleName, Is.EqualTo("Admin-test"), "AdminRoleName");
 			Assert.That(appSettings.ApiKeys.Count(), Is.EqualTo(3), "ApiKeys");
-			Assert.That(appSettings.AttachmentsRoutePath, Is.EqualTo("AttachmentsRoutePathTest"), "AttachmentsRoutePath"); 
+			Assert.That(appSettings.AttachmentsRoutePath, Is.EqualTo("AttachmentsRoutePathTest"), "AttachmentsRoutePath");
 			Assert.That(appSettings.AttachmentsFolder, Is.EqualTo("/Attachments-test"), "AttachmentsFolder");
 			Assert.That(appSettings.UseObjectCache, Is.True, "UseObjectCache");
 			Assert.That(appSettings.UseBrowserCache, Is.True, "UseBrowserCache");
@@ -236,16 +260,15 @@ namespace Roadkill.Tests.Integration.Configuration
 		}
 
 		[Test]
-		[ExpectedException(typeof(ConfigurationErrorsException))]
 		public void RoadkillSection_Missing_Values_Throw_Exception()
 		{
 			// Arrange
 			string configFilePath = GetConfigPath("test-missing-values.config");
 
-			// Act
-			FullTrustConfigReaderWriter configManager = new FullTrustConfigReaderWriter(configFilePath);
-			
-			// Assert
+			// Act & Assert
+			Assert.Throws<ConfigurationErrorsException>(() => {
+				FullTrustConfigReaderWriter configManager = new FullTrustConfigReaderWriter(configFilePath);
+			});
 		}
 
 		[Test]

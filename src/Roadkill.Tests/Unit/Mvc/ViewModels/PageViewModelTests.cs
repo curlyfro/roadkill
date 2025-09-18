@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -8,6 +8,8 @@ using Roadkill.Core.Converters;
 using Roadkill.Core.Database;
 using Roadkill.Core.Mvc.ViewModels;
 using Roadkill.Tests.Unit.StubsAndMocks;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Mvc.ViewModels
 {
@@ -50,15 +52,13 @@ namespace Roadkill.Tests.Unit.Mvc.ViewModels
 		}
 
 		[Test]
-		[ExpectedException(typeof(ArgumentNullException))]
 		public void PageContent_Constructor_Should_Throw_Exception_When_PageContent_IsNull()
 		{
 			// Arrange + Act + Assert
-			PageViewModel model = new PageViewModel(null, _markupConverter);
+			ClassicAssert.Throws<ArgumentNullException>(() => new PageViewModel(null, _markupConverter));
 		}
 
 		[Test]
-		[ExpectedException(typeof(ArgumentNullException))]
 		public void PageContent_Constructor_Should_Throw_Exception_When_PageContent_Page_IsNull()
 		{
 			// Arrange
@@ -66,11 +66,10 @@ namespace Roadkill.Tests.Unit.Mvc.ViewModels
 			content.Page = null;
 
 			// Act + Assert
-			PageViewModel model = new PageViewModel(content, _markupConverter);
+			ClassicAssert.Throws<ArgumentNullException>(() => new PageViewModel(content, _markupConverter));
 		}
 
 		[Test]
-		[ExpectedException(typeof(ArgumentNullException))]
 		public void PageContent_Constructor_Should_Throw_Exception_When_MarkupConverter_IsNull()
 		{
 			// Arrange
@@ -78,7 +77,7 @@ namespace Roadkill.Tests.Unit.Mvc.ViewModels
 			content.Page = new Page();
 
 			// Act + Assert
-			PageViewModel model = new PageViewModel(content, null);
+			ClassicAssert.Throws<ArgumentNullException>(() => new PageViewModel(content, null));
 		}
 
 		[Test]
@@ -165,7 +164,7 @@ namespace Roadkill.Tests.Unit.Mvc.ViewModels
 
 			// (this extra html is from the plugin)
 			Assert.That(model.ContentAsHtml, Is.EqualTo("<p>some text <strong style='color:green'><iframe src='javascript:alert(test)'>in bold</strong>\n</p>"), model.ContentAsHtml);
-			
+
 			Assert.That(model.IsCacheable, Is.EqualTo(plugin.IsCacheable));
 			Assert.That(model.PluginHeadHtml, Is.EqualTo(plugin.HeadContent));
 			Assert.That(model.PluginFooterHtml, Is.EqualTo(plugin.FooterContent));
@@ -178,7 +177,7 @@ namespace Roadkill.Tests.Unit.Mvc.ViewModels
 		public void content_should_be_empty_and_not_null_when_set_to_null()
 		{
 			// Arrange
-			PageViewModel model = new PageViewModel();			
+			PageViewModel model = new PageViewModel();
 
 			// Act
 			model.Content = null;
@@ -195,7 +194,7 @@ namespace Roadkill.Tests.Unit.Mvc.ViewModels
 
 			// Act
 			model.Id = 0;
-			
+
 			// Assert
 			Assert.That(model.IsNew, Is.True);
 		}

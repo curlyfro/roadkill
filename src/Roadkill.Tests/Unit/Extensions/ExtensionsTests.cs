@@ -1,7 +1,9 @@
-﻿using System;
+using System;
 using System.Text;
 using NUnit.Framework;
 using Roadkill.Core.Extensions;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Unit.Extensions
 {

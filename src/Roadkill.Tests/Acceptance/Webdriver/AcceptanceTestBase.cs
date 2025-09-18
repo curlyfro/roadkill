@@ -1,6 +1,8 @@
-﻿using System.Configuration;
+using System.Configuration;
 using NUnit.Framework;
 using OpenQA.Selenium;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Acceptance.Webdriver
 {
@@ -38,7 +40,7 @@ namespace Roadkill.Tests.Acceptance.Webdriver
 			TestHelpers.DeleteAttachmentsFolder();
 		}
 
-		[TestFixtureSetUp]
+		[OneTimeSetUp]
 		public void TestFixtureSetup()
 		{
 			TestHelpers.CopyDevWebConfigFromLibFolder();

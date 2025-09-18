@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -11,6 +11,8 @@ using Roadkill.Core.Mvc.ViewModels;
 using Roadkill.Core.Services;
 using Roadkill.Tests.Unit;
 using Roadkill.Tests.Unit.StubsAndMocks;
+using NUnit.Framework.Legacy;
+
 
 namespace Roadkill.Tests.Integration.Search
 {
@@ -242,7 +244,7 @@ namespace Roadkill.Tests.Integration.Search
 			SearchService searchService = CreateSearchService();
 			searchService.CreateIndex();
 
-			PageViewModel page1 = CreatePage(1, "admin", "ОШИБКА: неверная последовательность байт для кодировки", "tag1", 
+			PageViewModel page1 = CreatePage(1, "admin", "ОШИБКА: неверная последовательность байт для кодировки", "tag1",
 				"БД сервера событий была перенесена из PostgreSQL 8.3 на PostgreSQL 9.1.4. Сервер, развернутый на Windows платформе, не мог с ней работать, т.к. установщик PostgreSQL 9.1.4 создает шаблон базы с использованием кодировки UTF8 и, сответственно, новая БД не могла быть создана с требуемой");
 
 			searchService.Add(page1);
@@ -270,7 +272,7 @@ namespace Roadkill.Tests.Integration.Search
 
 			// Assert
 			Assert.That(results[0].ContentSummary, Contains.Substring("(pre character 150 boundary)"));
-			Assert.That(results[0].ContentSummary, Is.Not.StringContaining("(post character 150 boundary)"));
+			Assert.That(results[0].ContentSummary, Does.Not.Contain("(post character 150 boundary)"));
 
 		}
 
@@ -289,8 +291,8 @@ namespace Roadkill.Tests.Integration.Search
 			List<SearchResultViewModel> results = searchService.Search("my header").ToList();
 
 			// Assert
-			Assert.That(results[0].ContentSummary, Is.Not.StringContaining("<b>some bold</b>"));
-			Assert.That(results[0].ContentSummary, Is.Not.StringContaining("<h1>my header</h1>"));
+			Assert.That(results[0].ContentSummary, Does.Not.Contain("<b>some bold</b>"));
+			Assert.That(results[0].ContentSummary, Does.Not.Contain("<h1>my header</h1>"));
 
 		}
 
